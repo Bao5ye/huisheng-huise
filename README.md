@@ -10,11 +10,22 @@
 
 面向公共图书馆儿童阅读推广的多智能体 AI 绘本生成应用。“绘”是 AI 绘制的插画，“声”是真人感的故事朗读。它为不同读者提供分层分众的界面，也能以较低成本用于图书馆的亲子阅读活动。
 
-### 四类使用者
+### Windows 11 本地版 v0.6.1
+
+[下载项目源码](https://github.com/Bao5ye/huisheng-huise/archive/refs/heads/main.zip)后完整解压，打开 `windows/` 文件夹，双击 `Start.bat` 免安装运行。首次使用请在“设置”中配置密钥。详见[本地版说明](windows/README.txt)。
+
+新版为首页和角色选择页加入了动物插画，保留了大字和高对比度模式。首页有两个创作入口。
+
+- **按身份创作**。选择下方六种身份之一。教师可以填写班级或年级、带读方式、共读主题与教学目标，生成逐页课堂互动提示和读后活动方案。
+- **孩子的画变绘本**。面向 4–8 岁儿童。取得监护人同意后，拍摄或选择孩子的画，听孩子讲述，再将原画和孩子的话编成绘本。生成时会向所选模型服务商发送必要的内容，请先遮挡个人信息。
+
+### Windows 版的六类创作者
 
 | 角色 | 界面特点 |
 |---|---|
 | 图书馆员 | 专业模式，可细调年龄分级、主题、画风、色调、镜头与人物一致性 |
+| 幼儿园教师 | 适合小班、中班、大班和混龄班，侧重看图指认、模仿和集体回应 |
+| 小学低年级教师 | 适合一、二年级，侧重图文预测、复述和同伴交流 |
 | 父母 | 简洁向导，几步生成亲子共读绘本 |
 | 爷爷奶奶 | 大字、高对比、语音提示与慢速朗读的适老设计 |
 | 孩子 | 图画按钮加语音，不识字也能用 |
@@ -37,7 +48,7 @@
 | `static/` | 腾讯云静态网站托管版。`static-site/` 上传到静态托管，`cloud-function/thf-proxy/` 部署为云函数代理 |
 | `node-server/` | Node.js 服务端版（可用 Docker），通过环境变量配置密钥 |
 
-三个目录里的 `index.html` 是同一份页面，打开后会按运行环境自动识别模式。各目录内有详细的使用说明。
+v0.6.1 更新了 Windows 本地版。静态托管版和 Node.js 服务端版仍沿用各自原有的页面和功能。
 
 ### 密钥安全
 
@@ -54,7 +65,7 @@
 
 如需商业授权，请通过 GitHub 与版权人 [Bao5ye](https://github.com/Bao5ye) 联系。
 
-生成的文字与插图由人工智能完成，用于阅读推广前请由馆员或家长审阅。
+生成的文字与插图由人工智能完成，用于阅读推广前请由馆员、教师或家长审阅。
 
 ---
 
@@ -62,11 +73,22 @@
 
 A multi-agent AI picture-book generator built for children's reading promotion in public libraries. *Huisheng Huise* (绘声绘色, "vivid in picture and sound") pairs AI-drawn illustrations with natural-sounding narration. It offers interfaces tailored to different readers and is designed for low-cost use in library family-reading programs.
 
-### Four kinds of users
+### Windows 11 app v0.6.1
+
+[Download the project](https://github.com/Bao5ye/huisheng-huise/archive/refs/heads/main.zip), extract the entire archive, open `windows/` and double-click `Start.bat` to run without installing. Configure your API keys in Settings. See the [Windows instructions](windows/README.txt) in Chinese.
+
+The illustrated home screen offers two ways to start. Large text and high contrast remain available.
+
+- **Create by role**. Choose one of six roles. Teachers can specify the class, reading format, theme and learning objective to get page-by-page prompts and follow-up activities.
+- **Turn a child's drawing into a book**. With guardian consent, children aged 4–8 can tell a story about their own drawing. Remove personal details before submitting any material to the selected AI providers.
+
+### Six creator roles in the Windows app
 
 | Role | Interface |
 |---|---|
 | Librarians | Professional mode with fine control over age level, theme, art style, palette, camera framing and character consistency |
+| Kindergarten teachers | Picture spotting, imitation and group responses for preschool and mixed-age groups |
+| Early elementary teachers | Prediction, retelling and peer discussion for grades 1 and 2 |
 | Parents | A simple guided flow that produces a book for shared reading in a few steps |
 | Grandparents | Senior-friendly design: large type, high contrast, voice prompts and slower narration |
 | Children | Picture buttons and voice, usable before a child can read |
@@ -89,7 +111,7 @@ Choose a role → describe what you want → story outline → full story (confi
 | `static/` | Tencent Cloud static website hosting. Upload `static-site/` to static hosting and deploy `cloud-function/thf-proxy/` as the proxy function |
 | `node-server/` | Node.js server (Docker supported); keys are set as environment variables |
 
-The `index.html` in all three folders is the same page; it detects its environment and switches mode automatically. Each folder has its own instructions (in Chinese).
+Version 0.6.1 updates the Windows app only. The static site and Node.js editions retain their previous interfaces and features.
 
 ### Key security
 
@@ -106,7 +128,7 @@ Licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE.md)**, a sou
 
 For commercial licensing, please contact the copyright holder, [Bao5ye](https://github.com/Bao5ye), via GitHub.
 
-Text and illustrations are AI-generated; please have a librarian or parent review them before use with children.
+Text and illustrations are AI-generated; please have a librarian, teacher or parent review them before use with children.
 
 ---
 

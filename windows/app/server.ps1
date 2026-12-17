@@ -13,6 +13,7 @@ try { $Host.UI.RawUI.WindowTitle = '绘声绘色 本地服务（关闭此窗口�
 
 $AppDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $WebFile = Join-Path $AppDir 'web\index.html'
+$DrawFile = Join-Path $AppDir 'web\huakuang.html'
 $CfgDir  = Join-Path $env:APPDATA 'TongHuiFang'
 $CfgFile = Join-Path $CfgDir 'config.json'
 
@@ -40,6 +41,7 @@ if (-not (Test-Path $WebFile)) { Wait-Exit ('找不到页面文件：' + $WebFil
 $S = [hashtable]::Synchronized(@{})
 $S.Token    = [guid]::NewGuid().ToString('N')
 $S.WebFile  = $WebFile
+$S.DrawFile = $DrawFile
 $S.CfgDir   = $CfgDir
 $S.CfgFile  = $CfgFile
 $S.DsEnc    = ''
@@ -118,8 +120,8 @@ $Handler = {
       ark       = ($S.ArkKey -ne '')
       tts       = ($S.TcId -ne '' -and $S.TcKey -ne '')
       keys      = [ordered]@{ tcId = ($S.TcId -ne ''); tcKey = ($S.TcKey -ne '') }
-      textModel = 'deepseek-v4-flash'
-      writeModel = 'deepseek-v4-pro'
+      textModel = 'deepseek-flash'
+      writeModel = 'deepseek-flash'
       needCode  = $false
       codeOk    = $true
     }
@@ -202,9 +204,12 @@ $Handler = {
     if ($hostHeader -ne ('localhost:' + $S.Port) -and $hostHeader -ne ('127.0.0.1:' + $S.Port)) { Send-Json 403 @{ error = 'host' }; return }
     $path = $req.Url.AbsolutePath
 
-    if ($req.HttpMethod -eq 'GET' -and ($path -eq '/' -or $path -eq '/index.html')) {
+    if ($req.HttpMethod -eq 'GET' -and ($path -eq '/' -or $path -eq '/index.html' -or $path -eq '/huakuang.html')) {
       # 只替换第一处占位符（页面 meta 标签里的那一处）
-      $rawHtml = [IO.File]::ReadAllText($S.WebFile, [Text.Encoding]::UTF8)
+      $file = $S.WebFile
+      if ($path -eq '/huakuang.html') { $file = $S.DrawFile }
+      if (-not (Test-Path $file)) { Send-Json 404 @{ error = 'not_found' }; return }
+      $rawHtml = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
       $rx = New-Object System.Text.RegularExpressions.Regex('__THF_TOKEN__')
       $html = $rx.Replace($rawHtml, $S.Token, 1)
       Send-Bytes 200 'text/html; charset=utf-8' ([Text.Encoding]::UTF8.GetBytes($html))
@@ -254,7 +259,15 @@ $Handler = {
       Send-Bytes $r.Code 'application/json; charset=utf-8' $r.Bytes
       return
     }
-    if ($path -eq '/api/seedream/images/generations') {
+    if ($path -eq '/api/ark/chat/completions') {
+      # 孩子的画变绘本：看画（视觉理解）等对话模型，走火山方舟
+      if ($S.ArkKey -eq '') { Send-Json 412 @{ error = 'no_key' }; return }
+      $chatUrl = $S.ArkUrl -replace 'images/generations$', 'chat/completions'
+      $r = Invoke-Upstream 'POST' $chatUrl $S.ArkKey $body
+      Send-Bytes $r.Code 'application/json; charset=utf-8' $r.Bytes
+      return
+    }
+    if ($path -eq '/api/seedream/images/generations' -or $path -eq '/api/ark/images/generations') {
       if ($S.ArkKey -eq '') { Send-Json 412 @{ error = 'no_key' }; return }
       $r = Invoke-Upstream 'POST' $S.ArkUrl $S.ArkKey $body
       Send-Bytes $r.Code 'application/json; charset=utf-8' $r.Bytes
