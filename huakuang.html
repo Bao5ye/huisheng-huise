@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="thf-token" content="__THF_TOKEN__">
 <title>孩子的画变绘本 · 绘声绘色</title>
 <style>
 :root{--paper:#FBF6EC;--card:#fff;--ink:#1F2430;--muted:#5C6270;--line:#E4DCCB;--accent:#D9534F;--accent2:#2F7D6D;--soft:#FDE9E2;--wood:#B9824B;--wood2:#8A5A2E;--sun:#F4B63F;--r:18px}
@@ -99,11 +100,55 @@ dialog .in-d{padding:20px;max-height:80vh;overflow:auto}
 @media (max-width:600px){html{font-size:16px}.card{padding:15px}.cover h1{font-size:1.6rem}.spread .txt{font-size:1.15rem}}
 @media print{header,.noprint,.agents,.steps{display:none!important}body{background:#fff}.spread{box-shadow:none;break-inside:avoid;page-break-after:always}main{max-width:none}}
 </style>
+<style>
+@media screen {
+:root{--paper:#fffbef;--ink:#413337;--muted:#6a5b58;--line:#e9dfcf;--r:22px;--sun:#ffb127;--display:"YouYuan","Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{min-height:100vh;background-image:radial-gradient(#f0dcbc80 1.2px,transparent 1.4px),radial-gradient(ellipse at top left,#ffe7e1,transparent 39%),radial-gradient(ellipse at top right,#ffefb2,transparent 38%);background-size:24px 24px,100% 100%,100% 100%;background-attachment:fixed}
+.top,.noprint:is(header){padding:14px 0;gap:10px;align-items:center;border-bottom:1.5px dashed #deccad}
+.brand,.logo{align-items:center}
+.logo{font-family:var(--display);display:inline-flex;align-items:center;font-weight:900;font-size:1.72rem;letter-spacing:.015em;white-space:nowrap;line-height:1.1}
+.logo svg{width:1.6em;margin-right:6px}
+.logo b:nth-of-type(1){color:#d95653}.logo b:nth-of-type(2){color:#087d71}.logo b:nth-of-type(3){color:#bc6606}.logo b:nth-of-type(4){color:#8354a9}
+.logo b:nth-of-type(odd){transform:rotate(-4deg)}.logo b:nth-of-type(even){transform:rotate(4deg) translateY(2px)}
+.sub{font-size:.83rem;line-height:1.5;font-weight:600}
+.card,.dock,.book,.spread,dialog{box-shadow:0 4px 0 #8155290b,0 8px 22px #75441909}
+.card{padding:clamp(15px,2.4vw,26px)}
+.card h2{font-size:1.24rem}
+.card>h2:first-child{display:flex;align-items:center;gap:.55em}
+.card>h2:first-child:before{content:'';width:.48em;height:1.02em;border-radius:10px;transform:rotate(9deg);background:var(--accent);flex:none}
+.btn,.mic{border-radius:16px;box-shadow:0 3px 0 color-mix(in srgb,var(--accent), #482013 22%);transition:transform .14s}
+.btn.ghost,.mic:not(.on){border:1.5px solid color-mix(in srgb,var(--accent) 40%,white);box-shadow:0 2px 0 var(--line)}
+:is(.top,header) .btn.ghost{color:var(--ink);border-color:var(--line);border-radius:99px;font-weight:700}
+.chip{border-radius:16px;box-shadow:0 2px 0 #7147210b;min-height:44px;transition:transform .15s,background .15s}
+.chip:not(.on):not([aria-pressed=true]):hover{border-color:var(--accent);background:var(--accent-soft,#fff1ed)}
+:is(.btn,.chip,.th,.mic):enabled:hover{transform:translateY(-2px)}
+:is(.btn,.chip,.th,.mic):enabled:active{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:3px solid #2167c3;outline-offset:3px}
+.in,.tf input,.tf textarea,.pg textarea{background:#fffcf7;border-width:1.5px;border-radius:14px}
+input[type=checkbox]{accent-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:#786b6b}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important} }
+}
+@media screen{
+:root{--accent:#bf4654;--accent2:#127768;--soft:#ffe9df}
+header.noprint{padding:14px 0;width:calc(100% - 32px);max-width:1012px}
+header.noprint .sub{min-width:120px;font-size:.78rem}
+main{max-width:1044px}
+.steps{margin:16px 0 0;padding:6px;background:white;border-radius:20px;border:1px solid var(--line);gap:5px}
+.steps span{flex:1;text-align:center;background:var(--paper);padding:8px 4px;border-radius:14px;font-weight:700;font-size:.91rem;white-space:nowrap}
+.draw-head{display:flex;align-items:center;gap:24px;margin-bottom:16px}
+.draw-head svg{width:30%;border-radius:18px;flex:none}
+.draw-head h1{font-family:var(--display)}
+.note{border-radius:14px;border-left:0;background:#eef8f3;padding:16px 20px}
+.note li+li{margin-top:4px}
+@media(max-width:730px){.draw-head{flex-direction:column;gap:12px}.draw-head svg{width:min(100%,290px)}.steps span{font-size:.8rem}.steps{flex-wrap:wrap}.steps span{flex-basis:20%}header.noprint{justify-content:center}}
+}
+</style>
 </head>
 <body>
 <header class="noprint">
   <a class="logo" href="index.html" style="text-decoration:none">绘声绘色</a>
-  <span class="sub">魔法画框 · 孩子的画 + 孩子的话 → 孩子自己的绘本</span>
+  <span class="sub" id="hdrSub">魔法画框 · 孩子的画 + 孩子的话 → 孩子自己的绘本</span>
   <a class="btn ghost sm" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">🏠 首页</a>
   <button class="btn ghost sm" data-act="clear" id="hdrClear" hidden>结束并清除</button>
   <button class="btn ghost sm" data-act="theory">设计依据</button>
@@ -164,6 +209,19 @@ const S={step:'start',cfg:loadCfg(),age:'',nick:'',consent:false,style:'crayon',
   story:null,review:null,pics:[],care:null,
   ag:{look:'idle',guide:'idle',guard:'idle',write:'idle',paint:'idle'},busy:false,error:''};
 
+/* ---------------- 本地应用（后台转发）检测 ----------------
+   在 Windows 本地版里，本页由本地服务提供：密钥保存在本机（首页“⚙ 设置”里填），
+   模型请求经本地服务转发，朗读可用腾讯云自然语音。直接双击文件或放在静态网页上时，仍按浏览器直连方式工作。 */
+/* 本地服务会把 meta 里的占位符换成随机口令；脚本里不能再出现完整的占位符 */
+const TOKEN=(t=>/^__THF_/.test(t)?'':t)(((document.querySelector('meta[name="thf-token"]')||{}).content||''));
+let BK=null;
+function bkHdr(){return TOKEN?{'X-App-Token':TOKEN}:{};}
+function initBK(){if(!/^https?:$/.test(location.protocol)||!TOKEN)return;
+  fetch('/api/status',{headers:bkHdr()}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.mode)return;BK=j;
+    if(j.mode==='local')setInterval(()=>{fetch('/api/ping',{headers:bkHdr()}).catch(()=>{});},15000);
+    const sub=document.getElementById('hdrSub');if(sub)sub.textContent='魔法画框 · '+(j.mode==='local'?'Windows 本地版':'网页版');render();}).catch(()=>{});}
+const bkHas=pv=>!!(BK&&(pv==='ds'?BK.text:BK.ark));
+
 /* ---------------- 工具 ---------------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -176,16 +234,19 @@ function redact(t){return String(t)
   .replace(/\d{17}[\dXx]|\d{15}/g,'（号码已隐藏）')
   .replace(/[一-龥]{1,8}(路|街|巷|弄)\d+号(\d+室)?/g,'（地址已隐藏）')
   .replace(/\d+(栋|幢|号楼)\d*(单元)?\d*(室)?/g,'（地址已隐藏）');}
-function errText(e){if(!e)return '出了点问题';const who=e.pv?PROVIDERS[e.pv].name:'';if(e.code==='bad_key')return (e.message&&/还没填/.test(e.message)?e.message+'。':who+'密钥不对或已失效。')+'请在“⚙ 设置”里检查'+(who?who+'的密钥':'')+'。';if(e.code==='no_model')return who+'：这个模型还没开通或 ID 不对，请在控制台开通后到“设置”里核对。';
+function errText(e){if(!e)return '出了点问题';const who=e.pv?PROVIDERS[e.pv].name:'';if(e.code==='no_key_local')return '本地应用里还没保存'+who+'密钥。请回到首页，点“⚙ 设置”保存后再试。';if(e.code==='bad_key')return (e.message&&/还没填/.test(e.message)?e.message+'。':who+'密钥不对或已失效。')+'请在“⚙ 设置”里检查'+(who?who+'的密钥':'')+'。';if(e.code==='no_model')return who+'：这个模型还没开通或 ID 不对，请在控制台开通后到“设置”里核对。';
   if(e.code==='network')return '连不上模型接口。请检查网络；若浏览器拦截了直接访问，后续合并进本地版后即可解决。';if(e.code==='rate')return '请求太频繁或额度不足，请稍后再试。';return (e.message||'出了点问题')+'';}
-async function httpErr(r){let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error.code))||j.message||JSON.stringify(j).slice(0,200);}catch(e){}
+async function httpErr(r){if(r.status===412)return {code:'no_key_local'};let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error.code))||j.message||JSON.stringify(j).slice(0,200);}catch(e){}
   if(r.status===401||r.status===403)return {code:'bad_key',message:m};if(r.status===404||/model|endpoint/i.test(m)&&r.status===400&&/not\s*(exist|found)|does not/i.test(m))return {code:'no_model',message:m};
   if(r.status===429||r.status===402)return {code:'rate',message:m};return {code:'http',status:r.status,message:'接口返回错误（'+r.status+'）'+(m?'：'+m:'')};}
 
 /* ---------------- 模型调用 ---------------- */
-async function post(url,key,body,pv){let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)});}catch(e){throw {code:'network',pv};}
+async function post(url,key,body,pv){let r;const hd=Object.assign({'Content-Type':'application/json'},BK?bkHdr():{'Authorization':'Bearer '+key});
+  try{r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});}catch(e){throw {code:'network',pv};}
   if(!r.ok){const e=await httpErr(r);e.pv=pv;throw e;}return r.json();}
-function roleCfg(role){const rc=S.cfg.roles[role],pv=rc.p,key=(S.cfg.keys[pv]||'').trim();
+function roleCfg(role){const rc=S.cfg.roles[role],pv=rc.p;
+  if(BK){if(!bkHas(pv))throw {code:'no_key_local',pv};return {pv,key:'',model:rc.m,base:pv==='ds'?'/api/deepseek':'/api/ark'};}
+  const key=(S.cfg.keys[pv]||'').trim();
   if(!key)throw {code:'bad_key',pv,message:'还没填'+PROVIDERS[pv].name+'密钥'};return {pv,key,model:rc.m,base:S.cfg.base[pv].replace(/\/+$/,'')};}
 const NO_OPT={};  /* 记住哪些模型不接受可选参数，避免每次都先失败一次 */
 /* 统一的对话调用：先带上 JSON 模式与“关闭深度思考”，接口不认这些可选参数（400）时去掉重试 */
@@ -207,7 +268,20 @@ function shrink(src,max,q){return new Promise((res,rej)=>{const im=new Image();i
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q||.85));};im.onerror=rej;im.src=src;});}
 
 /* ---------------- 朗读与语音输入（设备自带） ---------------- */
-function say(t){if(!S.cfg.speak||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[「」“”]/g,''));u.lang='zh-CN';u.rate=S.age==='4-5'?0.85:0.95;speechSynthesis.speak(u);}catch(e){}}
+let sayGen=0,sayAudio=null;
+function ttsPref(){try{const t=JSON.parse(localStorage.getItem('thf-tts')||'null');if(t&&t.voice)return {voice:String(t.voice),speed:String(t.speed||'-0.5')};}catch(e){}return {voice:'403011',speed:S.age==='4-5'?'-1':'-0.5'};}
+function ttsChunks(t){const out=[];let cur='';for(const seg of String(t).split(/(?<=[。！？!?；;…\n])/)){if((cur+seg).length>140&&cur){out.push(cur);cur='';}
+  let x=seg;while(x.length>140){out.push(x.slice(0,140));x=x.slice(140);}cur+=x;}if(cur.trim())out.push(cur);return out.map(x=>x.trim()).filter(Boolean);}
+async function cloudSay(t){const my=++sayGen,p=ttsPref();try{speechSynthesis.cancel();}catch(e){}if(sayAudio){sayAudio.pause();sayAudio=null;}
+  const fetchOne=x=>fetch('/api/tts',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},bkHdr()),body:JSON.stringify({text:x,voice:p.voice,speed:p.speed})})
+    .then(r=>r.json()).then(j=>{const a=j&&j.Response&&j.Response.Audio;if(!a)throw new Error('tts');return 'data:audio/mp3;base64,'+a;});
+  const parts=ttsChunks(String(t).replace(/[「」“”]/g,''));let next=parts.length?fetchOne(parts[0]):null;
+  for(let i=0;i<parts.length;i++){let url;try{url=await next;}catch(e){if(my===sayGen)localSay(parts.slice(i).join(''));return;}
+    if(my!==sayGen)return;next=i+1<parts.length?fetchOne(parts[i+1]):null;
+    await new Promise(res=>{sayAudio=new Audio(url);sayAudio.onended=res;sayAudio.onerror=res;sayAudio.play().catch(res);});if(my!==sayGen)return;}}
+function stopSay(){sayGen++;if(sayAudio){sayAudio.pause();sayAudio=null;}try{speechSynthesis.cancel();}catch(e){}}
+function say(t){if(!S.cfg.speak)return;if(BK&&BK.tts){cloudSay(t);return;}localSay(t);}
+function localSay(t){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[「」“”]/g,''));u.lang='zh-CN';u.rate=S.age==='4-5'?0.85:0.95;speechSynthesis.speak(u);}catch(e){}}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 function listen(onText,onEnd){if(!SR)return false;try{rec=new SR();rec.lang='zh-CN';rec.interimResults=true;rec.continuous=false;let fin='';
   rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;fin=t;onText(t,false);};rec.onerror=()=>{};rec.onend=()=>{rec=null;onEnd(fin);};rec.start();return true;}catch(e){return false;}}
@@ -334,16 +408,75 @@ function stepsBar(){const order=STEP_LABEL.map(s=>s[0]);let cur=S.step==='pause'
 function agentsBar(){const A=[['look','看画师'],['guide','引导员'],['write','作家'],['guard','守护员'],['paint','画师']];
   return '<div class="agents noprint">'+A.map(a=>'<span class="ag '+S.ag[a[0]]+'" data-id="'+a[0]+'"><i></i>'+a[1]+'</span>').join('')+'</div>';}
 function errBox(){return S.error?'<p class="err" role="alert">'+esc(S.error)+'</p>':'';}
-function keysOk(){return Object.values(S.cfg.roles).every(r=>(S.cfg.keys[r.p]||'').trim());}
+function keysOk(){return Object.values(S.cfg.roles).every(r=>BK?bkHas(r.p):(S.cfg.keys[r.p]||'').trim());}
 
-function vStart(){return `<div class="card"><h1>把孩子的画，变成孩子自己的绘本</h1>
-<p class="muted">给孩子的画拍张照，听孩子讲讲画里的故事，智能体帮忙把它做成一本有插画、能朗读的小书。孩子是作者，AI 只是帮忙执笔。</p>
-${keysOk()?'':'<div class="warn">先点右上角“⚙ 设置”，选好每个智能体用的模型，并填好对应的密钥。</div>'}
+/* 界面图形只用于导航，不写入绘本或模型输入。 */
+const artUI=(()=>{
+const ink='#492F32';
+const dot=(x,y,r,c=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const group=(x,y,scale,angle,inside)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${inside}</g>`;
+const svg=(view,inner)=>`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="${view}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const star=(x,y,r,c)=>group(x,y,r/10,12,`<path fill="${c}" d="M0-12Q2-2 11 0 2 2 0 12-2 3-11 0-2-2 0-12"/>`);
+const sprig=(x,y,s,a,c)=>group(x,y,s,a,`<path fill="${c}" d="M0 0Q-43-36-29-41Q-16-46-4-15Q-17-71 2-69Q17-68 6-14Q15-45 32-43Q44-38 0 0"/>`);
+const flower=(x,y,r,c)=>group(x,y,r/10,15,[0,72,144,216,288].map(a=>group(0,0,1,a,dot(0,-6,5,c))).join('')+dot(0,0,4,'#ffb82d'));
+const cloud=(x,y,s)=>group(x,y,s,0,'<path fill="#fffdf5" d="M-46 0C-65-2-54-22-35-20C-32-57 13-55 16-25C34-35 43-20 42-12C64-15 65 1 45 1Z"/>');
+const book=`<path fill="#fff8df" stroke="#714733" stroke-width="2" d="M-76-51Q-42-53 0-31Q36-53 76-51V3H-76Z"/><path d="M-82-44Q-37-42 0-25Q42-43 82-44L76 9Q40 8 0 23Q-39 9-76 9Z" stroke="#8F343E" stroke-width="3" fill="#e55765"/><path d="M1-23Q41-41 81-42L75 8Q33 9 1 22Z" fill="#FA7770"/><path d="M0-24V21" stroke="#be454d" stroke-width="4"/>${star(41,-10,12,'#ffe89b')}<path d="M-62-23l27 6m-24 4 14 3" fill="none" stroke="#ff9e8b" stroke-width="4"/>`;
+const face=(kind)=>{
+ const bunny=kind==='bunny',cat=kind==='cat',panda=kind==='panda',fox=kind==='fox',koala=kind==='koala';
+ const fur=bunny?'#fffaf0':panda?'#fffdf6':cat?'#ffb63f':fox?'#f78d4f':koala?'#a7bcdc':'#db9255';
+ let ears='',eyes='';
+ for(const side of [-1,1]){
+ ears+=`<g transform="scale(${side} 1)">`+(bunny?`<rect x="12" y="-109" width="31" height="85" rx="16" fill="${fur}" transform="rotate(9 28 -35)"/><path d="M25-52L32-91" stroke="#fab5a7" stroke-width="13"/>`:cat||fox?`<path d="M15-39Q51-82 56-65L62-7Z" fill="${fur}"/><path d="M30-40L50-58L54-23Z" fill="#ee8168"/>`:dot(50,-37,koala?31:23,panda?ink:fur)+dot(50,-37,koala?20:13,panda?'#775556':koala?'#eee9ee':'#b56445'))+'</g>';
+ eyes+=`<g transform="scale(${side} 1)">`+(panda?'<ellipse cx="27" cy="-2" rx="15" ry="19" fill="#524146" transform="rotate(30 27 -2)"/>':'')+`<ellipse cx="26" cy="-1" rx="4.2" ry="5.8" fill="${panda?'white':ink}"/><ellipse cx="43" cy="13" rx="10" ry="6.6" fill="${bunny||panda?'#ffb2ab':'#f47c68'}"/>`+(cat?'<path d="M49 6l21-5M50 15l21 5" stroke="#723e2e" stroke-width="2.8"/>':'')+'</g>';
+ }
+ return ears+`<path d="M-66 2C-65-39-39-55 0-55C43-55 64-35 66 1C72 40 40 52 0 52C-45 52-70 37-66 2" fill="${fur}"/>`+
+ (fox?'<path d="M-64 5Q-32-15 0 18Q25-16 64 5Q68 49 0 52Q-62 50-64 5" fill="#fff2d9"/>':bunny||panda?'':`<ellipse cx="0" cy="18" rx="${cat?30:25}" ry="19" fill="#ffedce"/>`)+
+ (cat?'<path d="M-20-49l7 18M0-51v22M20-49l-7 18" stroke="#d7742b" stroke-width="7"/>':'')+
+ eyes+`<path d="M-11 16Q-6 23 0 15Q7 23 12 15M0 15V9" fill="none" stroke="${ink}" stroke-width="3.4"/>`+(koala?'<ellipse cy="4" rx="8" ry="11" fill="#493542"/>':`<path d="M-7 5Q0 1 7 5Q9 8 0 13Q-10 8-7 5" fill="${ink}"/>`);
+};
+const chick=dot(0,0,19,'#ffca39')+'<path d="M0-17q-7-15-10-9t10 9q13-11 5-12q-6 0-5 12" fill="#ed9931"/>'+dot(-8,-1,2.2)+dot(8,-1,2.2)+'<path d="M-6 4L0 1 7 4 0 9Z" fill="#fa7948"/>';
+const pencil=`<rect x="-13" y="-89" width="26" height="105" rx="4" fill="#ffbb33" stroke="#ac5a32" stroke-width="2"/><path d="M5-85V15" stroke="#ff9137" stroke-width="9"/><path fill="#ffdba2" d="M-14 15L0 44 14 15 5 11 0 17-7 11Z"/><path d="M-6 32L0 45 6 32Z" fill="#563f40"/><rect x="-14" y="-107" width="28" height="25" rx="8" fill="#fc7874"/><path d="M-13-83H13" stroke="#478f8b" stroke-width="11"/>`;
+const glasses='<g stroke="#523945" stroke-width="4" fill="none"><circle cx="-26" r="18"/><circle cx="26" r="18"/><path d="M-8 0Q0-7 8 0"/></g>';
+function portrait(id){
+ const [kind,color,extra]={
+ librarian:['bear','#288875',glasses+group(0,64,.75,0,book)],
+ garden:['bunny','#ee9452',flower(42,-44,16,'#ff8686')+flower(0,58,14,'#fff9de')],
+ primary:['cat','#9774cc',glasses+group(50,55,.67,23,pencil)],
+ parent:['panda','#6582ca',group(42,48,.51,8,face('panda'))],
+ elder:['koala','#e7a453',glasses+'<path d="M-43 43Q0 65 43 43" fill="none" stroke="#c56050" stroke-width="13"/>'],
+ child:['fox','#ef7386',group(3,-67,.92,8,chick)]
+ }[id];
+ return svg('0 0 144 132',star(14,42,8,'#f7b62e')+star(126,27,6,'#f09175')+group(72,kind==='bunny'?84:74,kind==='bunny'?.73:.78,-4,`<circle cy="87" r="56" fill="${color}"/>`+face(kind)+extra));
+}
+const meadow=(pink)=>`<path fill="${pink?'#ffb696':'#80d1b1'}" d="M0 150Q74 106 194 175L320 183Q424 105 500 151V240H0Z"/><path fill="${pink?'#ffce90':'#b7dc85'}" d="M0 197Q139 146 291 213Q462 143 500 171V240H0Z"/>`+sprig(43,211,1.1,-19,'#4aab92')+sprig(461,227,1.21,22,'#48a68c')+sprig(406,217,.76,-12,'#6bb875')+sprig(96,242,.89,2,'#6bb875')+flower(28,171,13,'#fff')+flower(467,176,15,'#fc7471')+flower(84,192,11,'#fff5de')+flower(428,211,13,'#fff9ed')+flower(15,229,15,'#ff8a77');
+function scene(pink){
+ let inside='<rect width="500" height="240" fill="'+(pink?'#ffe0d9':'#c8efed')+'"/>'+cloud(52,76,.83)+cloud(446,60,.8)+star(110,41,13,'#ffb635')+star(390,93,12,'#fff')+star(41,109,8,'#fff')+meadow(pink);
+ if(!pink){
+ inside+=group(192,125,1.06,-6,'<circle cy="89" r="73" fill="#449d92"/>'+face('bear')+glasses)+group(174,45,1.06,-10,chick)+group(314,140,.98,7,'<circle cy="83" r="58" fill="#fc977b"/>'+face('bunny')+flower(43,-42,12,'#ff817a'))+
+ group(248,211,1.24,2,book)+dot(148,197,15,'#db9255')+dot(345,208,14,'#fffaf0')+star(87,123,12,'#ff9c46')+star(395,32,10,'#fff')+`<path d="M231 65C207 47 228 38 231 51C242 35 252 54 231 65Z" fill="#ff7e77"/>`;
+ }else{
+ inside+=group(196,123,1,-9,`<rect x="-107" y="-79" width="214" height="161" rx="7" fill="#CF826344"/><rect x="-108" y="-84" width="214" height="161" rx="7" fill="#fffff6"/><path d="M-34-82L32-86" stroke="#7fd6c3" stroke-width="21" opacity=".82"/>`+
+ ['#ff867d','#ffc144','#8fc375','#74cace','#ad95d6'].map((c,i)=>`<path stroke="${c}" stroke-width="9" fill="none" d="M${-73+i*9} 32A${69-i*9} ${74-i*9} 0 0 1 ${65-i*9} 32"/>`).join('')+
+ cloud(-66,42,.55).replace('#fffdf5','#bfe8f4')+cloud(58,42,.6).replace('#fffdf5','#bfe8f4')+
+ group(66,-41,1,6,dot(0,0,18,'#ffd145')+dot(-6,-1,1.8)+dot(6,-1,1.8)+'<path d="M-3 5Q0 9 4 5" fill="none" stroke="#9e4c2b" stroke-width="2"/>'+Array.from({length:10},(_,i)=>group(0,0,1,i*36,'<path d="M0-23V-29" stroke="#ffb03d" stroke-width="3"/>')).join(''))+star(-74,-40,9,'#f49392'))+
+ group(352,143,1.02,8,'<circle cy="98" r="70" fill="#4ea6ad"/>'+face('cat')+'<path d="M-45-48C-63-91 26-104 38-64Q13-39-45-48" fill="#ed5665"/><path d="M-40-49Q-5-44 33-61M-9-80L-17-95" fill="none" stroke="#bb3d57" stroke-width="8"/>')+
+ group(267,170,1.08,-32,pencil)+dot(291,195,18,'#ffb63f')+dot(372,226,19,'#ffb63f')+star(406,113,13,'#ffd14b')+star(56,130,10,'#fb8866');
+ }
+ return svg('0 0 500 240',inside);
+}
+const logo=svg('0 0 64 60','<path d="M5 18Q16 16 32 26Q46 15 59 18V48Q46 46 32 55Q18 47 5 48Z" fill="#40aa99" stroke="#22746a" stroke-width="3"/><path d="M10 13Q19 12 32 21Q46 12 54 13V42Q42 42 32 49Q23 42 10 42Z" fill="#fff7d8" stroke="#704733" stroke-width="2"/><path d="M32 24V46" stroke="#e3b875" stroke-width="2"/>'+dot(19,28,2)+dot(44,28,2)+'<path d="M24 33Q32 41 40 33" stroke="#583d35" stroke-width="2.5" fill="none"/>'+star(32,9,8,'#ffad1e'));
+const sparks=svg('0 0 54 54',star(22,28,15,'#ffb52d')+star(41,10,7,'#f88985')+dot(41,43,3,'#57bfaa'));
+return {scene,portrait,logo,sparks};
+})();
+document.querySelector('header .logo').innerHTML=artUI.logo+'<b>绘</b><b>声</b><b>绘</b><b>色</b>';
+function vStart(){return `<div class="card"><div class="draw-head">${artUI.scene(true)}<div><h1>把孩子的画，变成孩子自己的绘本</h1>
+<p class="muted">给孩子的画拍张照，听孩子讲讲画里的故事，智能体帮忙把它做成一本有插画、能朗读的小书。孩子是作者，AI 只是帮忙执笔。</p></div></div>
+${keysOk()?'':(BK?'<div class="warn">本地应用里还缺少所需的密钥：请回到 <a href="index.html">首页</a> 点“⚙ 设置”保存 DeepSeek 和火山方舟（Seedream）的密钥。</div>':'<div class="warn">先点右上角“⚙ 设置”，选好每个智能体用的模型，并填好对应的密钥。</div>')}
 <label class="f">小作者几岁？</label>
 <div class="chips">${AGES.map(a=>`<button class="chip" data-act="age" data-v="${a[0]}" aria-pressed="${S.age===a[0]}">${a[1]}</button>`).join('')}</div>
 <label class="f" for="nick">小作者的笔名（可选）</label>
 <input class="in" id="nick" maxlength="10" placeholder="例如：小星星、豆豆。请不要填真实全名" value="${esc(S.nick)}">
-<div class="note small" style="margin-top:14px"><b>写给家长和馆员：</b>
+<div class="note small" style="margin-top:14px"><b>写给家长、教师和馆员：</b>
 <ul style="margin:.3em 0 .2em;padding-left:1.2em">
 <li>照片和原画只在本页面内存里使用，不上传保存，关闭页面或点“结束并清除”即删除；仅在生成时发送给模型服务商（DeepSeek、火山方舟）处理；本应用不会用它们训练模型。</li>
 <li>系统只“看懂画了什么”，<b>不会</b>从画里推断孩子的情绪、性格或家庭情况。</li>
@@ -495,7 +628,7 @@ function keyWarn(pv,v){v=(v||'').trim();if(!v)return usedBy(pv).length?'<span cl
   if(pv==='ds'&&!/^sk-/.test(v))return '<span class="err">DeepSeek 官方密钥一般以 sk- 开头，这看起来像别家的密钥</span>';
   if(pv==='ark'&&/^sk-/.test(v))return '<span class="err">这看起来像 DeepSeek 官方密钥，方舟密钥要在火山方舟控制台创建</span>';return '格式看起来没问题';}
 function settingsHtml(){const c=S.cfg;
-  const keyBox=pv=>{const u=usedBy(pv),P=PROVIDERS[pv];return `<div class="pg" style="margin:8px 0"><b>${P.name} 密钥</b> <span class="tag">${u.length?'用于：'+u.join('、'):'暂未使用'}</span>
+  const keyBox=pv=>{if(BK){const ok=bkHas(pv),u=usedBy(pv);return `<div class="pg" style="margin:8px 0"><b>${PROVIDERS[pv].name} 密钥</b> <span class="tag">${u.length?'用于：'+u.join('、'):'暂未使用'}</span><p class="small" style="margin:.4em 0 0">${ok?'✅ 已保存在本地应用里（加密存放在这台电脑上）':'<span class="err">本地应用里还没保存</span>'}。要填写或更换，请到 <a href="index.html">首页</a> 点“⚙ 设置”。</p></div>`;}const u=usedBy(pv),P=PROVIDERS[pv];return `<div class="pg" style="margin:8px 0"><b>${P.name} 密钥</b> <span class="tag">${u.length?'用于：'+u.join('、'):'暂未使用'}</span>
 <input class="in" id="k-${pv}" type="password" autocomplete="off" value="${esc(c.keys[pv])}" placeholder="${P.keyHint}" style="margin-top:6px">
 <div class="row small" style="justify-content:space-between;margin-top:4px"><span id="kw-${pv}">${keyWarn(pv,c.keys[pv])}</span><span class="muted">在 ${P.console} 获取</span>
 <button class="btn ghost sm" type="button" data-act="peek" data-v="${pv}">显示</button></div></div>`;};
@@ -510,11 +643,11 @@ ${custom?`<div class="row" style="margin-top:6px;flex-wrap:nowrap"><select class
 <p class="small muted">先为每个智能体选模型，系统会自动关联对应服务商的密钥；只需填所用到的服务商的密钥。所用模型需先在对应控制台开通。</p>
 <h3 style="font-size:1rem;margin:.8em 0 .2em">① 每个智能体用哪个模型</h3>${ROLES.map(roleRow).join('')}
 <h3 style="font-size:1rem;margin:.8em 0 .2em">② 密钥</h3>${['ds','ark'].map(keyBox).join('')}
-<details style="margin-top:6px"><summary class="small">高级：接口地址</summary>
+${BK?'':`<details style="margin-top:6px"><summary class="small">高级：接口地址</summary>
 <label class="f">DeepSeek 官方地址</label><input class="in" id="b-ds" value="${esc(c.base.ds)}">
-<label class="f">火山方舟地址</label><input class="in" id="b-ark" value="${esc(c.base.ark)}"></details>
+<label class="f">火山方舟地址</label><input class="in" id="b-ark" value="${esc(c.base.ark)}"></details>`}
 <label class="row" style="margin-top:12px;gap:8px"><input type="checkbox" id="s-speak" ${c.speak?'checked':''}> 用设备声音读出问题</label>
-<label class="row" style="gap:8px"><input type="checkbox" id="s-rem" ${c.remember?'checked':''}> 在这台设备上记住密钥（公用电脑请不要勾选）</label>
+${BK?(BK.tts?'<p class="small muted">朗读使用腾讯云自然语音，音色沿用首页设置里选的音色。</p>':''):`<label class="row" style="gap:8px"><input type="checkbox" id="s-rem" ${c.remember?'checked':''}> 在这台设备上记住密钥（公用电脑请不要勾选）</label>`}
 <div id="s-test" class="small" style="margin-top:8px"></div>
 <div class="row" style="margin-top:10px"><button class="btn" data-act="saveSettings">保存</button><button class="btn ghost" data-act="testKeys">逐个测试</button><button class="btn ghost" data-act="closeDlg">关闭</button></div>`;}
 function readSettings(){const c=S.cfg,g=id=>{const el=document.getElementById(id);return el?el.value:null;};
@@ -541,7 +674,7 @@ const THEORY=`<h2>设计依据</h2>
 <p class="small muted">参照：联合国儿童基金会《面向儿童的人工智能政策指南》、《未成年人保护法》、《未成年人网络保护条例》、《儿童个人信息网络保护规定》、《生成式人工智能服务管理暂行办法》、《人工智能生成合成内容标识办法》、《新一代人工智能伦理规范》。</p>
 <div class="row"><button class="btn" data-act="closeDlg">知道了</button></div>`;
 
-function clearAll(){try{speechSynthesis.cancel();}catch(e){}Object.assign(S,{step:'start',img:null,look:null,talk:[],slots:{},confirmed:{},turn:0,story:null,review:null,pics:[],vers:[],care:null,talkDone:false,error:'',busy:false,consent:false,age:'',nick:''});
+function clearAll(){stopSay();Object.assign(S,{step:'start',img:null,look:null,talk:[],slots:{},confirmed:{},turn:0,story:null,review:null,pics:[],vers:[],care:null,talkDone:false,error:'',busy:false,consent:false,age:'',nick:''});
   for(const k in S.ag)S.ag[k]='idle';render();window.scrollTo(0,0);}
 function readAll(){if(!S.story)return;const parts=[S.story.title].concat(S.story.pages.map(p=>p.text));say(parts.join('。'));}
 function saveBook(){const html='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(S.story.title)+'</title><style>'+document.querySelector('style').textContent+'</style></head><body><main>'+bookHtml(true)+'</main></body></html>';
@@ -591,6 +724,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.id==='edCanvas')edDown(e
 document.addEventListener('pointermove',edMove);document.addEventListener('pointerup',edUp);
 window.addEventListener('beforeunload',()=>{S.img=null;S.pics=[];});
 render();
+initBK();
 </script>
 </body>
 </html>
