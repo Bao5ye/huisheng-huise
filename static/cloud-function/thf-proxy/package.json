@@ -1,7 +1,7 @@
 {
   "name": "thf-proxy",
-  "version": "0.4.0",
-  "description": "绘声绘色 云函数代理：转发 DeepSeek 与 MiniMax 请求，密钥保存在云函数环境变量中",
+  "version": "0.6.1",
+  "description": "绘声绘色 · 六类身份创作、儿童手绘转绘本与有声共读云函数代理",
   "main": "index.js",
   "private": true,
   "engines": { "node": ">=18" }

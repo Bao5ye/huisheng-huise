@@ -1,7 +1,7 @@
 {
   "name": "tonghuifang-web",
-  "version": "0.3.0",
-  "description": "绘声绘色 儿童 AI 绘本工坊 网页版（DeepSeek 写故事，MiniMax 画插图）",
+  "version": "0.6.1",
+  "description": "绘声绘色 · 六类身份创作、儿童手绘转绘本与有声共读服务端",
   "main": "server.js",
   "private": true,
   "engines": { "node": ">=18" },

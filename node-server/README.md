@@ -1,6 +1,6 @@
-# 绘声绘色 网页版 部署说明
+# 绘声绘色 v0.6.1 · Node.js 部署说明
 
-网页版和 Windows 本地版使用**同一个页面**，功能完全一致；区别只在于密钥放在哪里：
+六类创作身份与儿童手绘入口均已接入。服务器同时提供首页和魔法画框。[English](../DEPLOYMENT.en.md)
 
 | | Windows 本地版 | 网页版 |
 |---|---|---|
@@ -19,9 +19,9 @@
 | 变量 | 是否必填 | 说明 |
 |---|---|---|
 | `DEEPSEEK_API_KEY` | 必填 | DeepSeek 密钥，在 platform.deepseek.com 创建 |
-| `ARK_API_KEY` | 推荐 | 火山方舟 API Key，用 Seedream 画图（默认 5.0 Flash，页面设置里可改选 5.5 或其他编号），角色一致性更好 |
+| `ARK_API_KEY` | 推荐 | 火山方舟 API Key，用 Seedream 画图（默认 5.0 Flash，页面设置里可改选 5.5 或其他编号），默认手绘模式还需单独开通方舟视觉模型 |
 | `MINIMAX_API_KEY` | 可选 | MiniMax 按量付费密钥；与 `ARK_API_KEY` 至少填一个 |
-| `TENCENT_SECRET_ID` / `TENCENT_SECRET_KEY` | 可选 | 腾讯云语音合成，用于朗读；可用赛珍珠讲解机器人的语音子账号 |
+| `TENCENT_SECRET_ID` / `TENCENT_SECRET_KEY` | 可选 | 腾讯云语音合成，用于朗读，请使用专用子账号 |
 | `DEEPSEEK_WRITE_MODEL` | 可选 | 写故事用的模型，默认 `deepseek-v4-pro` |
 | `ACCESS_CODE` | 建议填 | 访问码。读者打开网页需先输入，防止陌生人消耗额度 |
 | `RATE_LIMIT_PER_HOUR` | 可选 | 每个 IP 每小时最多请求次数，默认 600（一本 8 页绘本约 20 次） |
@@ -31,28 +31,12 @@
 
 ## 二、任意一台装有 Node.js 18+ 的服务器
 
-```bash
-cd web
-DEEPSEEK_API_KEY=sk-xxx MINIMAX_API_KEY=xxx ACCESS_CODE=reading2026 node server.js
-```
+在运行环境中安全设置上表所需变量，然后进入 node-server 目录执行 `node server.js`。默认端口为 8080，可用 PORT 更改。不要把真实密钥写进代码、命令历史或镜像。
 
-Windows 服务器上（PowerShell）：
+## 三、升级与验收
 
-```powershell
-$env:DEEPSEEK_API_KEY="sk-xxx"; $env:MINIMAX_API_KEY="xxx"; $env:ACCESS_CODE="reading2026"; node server.js
-```
-
-默认端口 8080，可用 `PORT` 改。正式对外服务请在前面加 HTTPS（云托管自带）。浏览器的语音输入只在 HTTPS 或 localhost 下可用。
-
-## 三、更新页面
-
-只需替换 `public/index.html`，重启服务即可。Windows 版里的 `app/web/index.html` 是同一个文件。
-
-## 接口说明（供维护参考）
-
-| 路径 | 作用 |
-|---|---|
-| `GET /api/status` | 返回模式、两把密钥是否已配置、是否需要访问码 |
-| `POST /api/deepseek/chat/completions` | 转发到 DeepSeek，模型只允许白名单内的 |
-| `POST /api/minimax/image_generation` | 转发到 MiniMax，固定 `image-01`、每次 1 张 |
-| `GET /api/test` | 测试 DeepSeek 密钥 |
+1. 保留原有环境变量，更新整个 node-server 目录并重启服务。容器部署须重建镜像。请在域名根路径提供服务，同时转发 /api/、/config.js、/index.html 和 /huakuang.html。
+2. 检查 /healthz 和 /api/status。后者应返回 version 0.6.1。text、ark、tts 表示已配置，实际权限请另行测试。
+3. 在首页输入访问码，打开幼儿园教师和小学低年级教师。再从首页进入手绘模式，点击“设置”中的“逐个测试”。使用已授权且不含个人信息的样画测试插图和朗读。调用可能计费。
+4. 识图与生图分别使用 /api/ark/chat/completions 和 /api/ark/images/generations，保留原 /api/seedream/images/generations。自定义方舟接口可用 ARK_CHAT_URL 和 ARK_URL。ARK_CHAT_MODELS、DEEPSEEK_MODELS 为逗号分隔的可选模型列表，覆盖时请保留实际使用的模型。
+5. 使用 HTTPS，配置访问码和用量限制。反向代理应覆盖外部提供的 X-Forwarded-For。缺少腾讯云语音凭据时使用设备朗读。

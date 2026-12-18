@@ -1,8 +1,8 @@
 'use strict';
 /*
  * 绘声绘色 网页版服务端（零依赖，Node.js 18 及以上）
- * - 提供 public/index.html
- * - 转发 DeepSeek（文字）与 MiniMax（图片）请求，密钥只放在服务器环境变量里
+ * - 提供 public/index.html 和 public/huakuang.html
+ * - 转发 DeepSeek（文字）、火山方舟（看图与插图）、腾讯云语音与 MiniMax（图片）请求，密钥只放在服务器环境变量里
  * - 可选访问码、按 IP 限流、请求体大小限制
  */
 const http = require('http');
@@ -17,6 +17,11 @@ const MM_KEY = env.MINIMAX_API_KEY || '';
 const ARK_KEY = env.ARK_API_KEY || '';
 const ARK_URL = env.ARK_URL || 'https://ark.cn-beijing.volces.com/api/v3/images/generations';
 const SD_MODEL_RE = /^(doubao|dola)-seedream-[a-z0-9-]+$/;
+const ARK_CHAT_URL = env.ARK_CHAT_URL || ARK_URL.replace(/images\/generations\/?$/, 'chat/completions');
+const ARK_MODELS = new Set((env.ARK_CHAT_MODELS || [
+  'doubao-seed-2-1-lite-260915', 'doubao-seed-2-1-pro-260915', 'doubao-seed-2-1-turbo-260628',
+  'deepseek-v4-1-flash-261017', 'deepseek-v4-1-flash-economy-261017'
+].join(',')).split(',').map(s => s.trim()).filter(Boolean));
 const TC_ID = env.TENCENT_SECRET_ID || '';
 const TC_KEY = env.TENCENT_SECRET_KEY || '';
 const TTS_HOST = env.TENCENT_TTS_HOST || 'tts.tencentcloudapi.com';
@@ -26,12 +31,13 @@ const DS_BASE = (env.DEEPSEEK_BASE || 'https://api.deepseek.com').replace(/\/$/,
 const MM_URL = env.MINIMAX_URL || 'https://api.minimaxi.com/v1/image_generation';
 const TEXT_MODEL = env.DEEPSEEK_MODEL || 'deepseek-v4-flash';
 const WRITE_MODEL = env.DEEPSEEK_WRITE_MODEL || 'deepseek-v4-pro';
-const MODELS = new Set((env.DEEPSEEK_MODELS || 'deepseek-v4-flash,deepseek-v4-pro').split(',').map(s => s.trim()).filter(Boolean));
+const MODELS = new Set((env.DEEPSEEK_MODELS || 'deepseek-v4-flash,deepseek-v4-pro,deepseek-flash').split(',').map(s => s.trim()).filter(Boolean));
 const LIMIT = Number(env.RATE_LIMIT_PER_HOUR) || 600;
 const TIMEOUT = 300000;
 
 const HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8').replace('__THF_TOKEN__', '');
 
+const DRAW = fs.readFileSync(path.join(__dirname, 'public', 'huakuang.html'), 'utf8').replace('__THF_TOKEN__', '');
 const hits = new Map();
 function clientIp(req) {
   return String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
@@ -83,7 +89,7 @@ async function upstream(url, key, body, method) {
     return { code: 502, text: JSON.stringify({ error: 'network' }) };
   }
 }
-const status = req => ({ mode: 'web', text: !!DS_KEY, image: !!MM_KEY, ark: !!ARK_KEY, tts: !!(TC_ID && TC_KEY), textModel: TEXT_MODEL, writeModel: WRITE_MODEL, needCode: !!ACCESS_CODE, codeOk: codeOk(req) });
+const status = req => ({ mode: 'web', version: '0.6.1', text: !!DS_KEY, image: !!MM_KEY, ark: !!ARK_KEY, tts: !!(TC_ID && TC_KEY), textModel: TEXT_MODEL, writeModel: WRITE_MODEL, needCode: !!ACCESS_CODE, codeOk: codeOk(req) });
 
 // 腾讯云 API 3.0 签名（TC3-HMAC-SHA256），与赛珍珠讲解机器人使用的算法一致
 function tc3Headers(secretId, secretKey, host, service, action, version, payload, ts) {
@@ -118,8 +124,9 @@ const server = http.createServer(async (req, res) => {
   try {
     const p = new URL(req.url, 'http://localhost').pathname;
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return send(res, 200, 'text/html; charset=utf-8', HTML);
+    if (req.method === 'GET' && p === '/huakuang.html') return send(res, 200, 'text/html; charset=utf-8', DRAW);
     if (p === '/healthz') return json(res, 200, { ok: true });
-    if (p === '/config.js') return send(res, 200, 'application/javascript; charset=utf-8', "window.THF_API = '';");
+    if (p === '/config.js') return send(res, 200, 'application/javascript; charset=utf-8', "window.THF_API = '';window.THF_SERVER = true;");
     if (!p.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
     if (p === '/api/status') return json(res, 200, status(req));
     if (!codeOk(req)) return json(res, 403, { error: 'bad_code' });
@@ -135,6 +142,15 @@ const server = http.createServer(async (req, res) => {
     const raw = await readBody(req, 6e6);
     let b;
     try { b = JSON.parse(raw || '{}'); } catch (e) { return json(res, 400, { error: 'bad_json' }); }
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return json(res, 400, { error: 'bad_json' });
+    if (p === '/api/ark/chat/completions') {
+      if (!ARK_KEY) return json(res, 412, { error: 'no_key' });
+      if (!ARK_MODELS.has(b.model)) return json(res, 400, { error: 'model_not_allowed' });
+      if (!Array.isArray(b.messages)) return json(res, 400, { error: 'bad_messages' });
+      b.stream = false;
+      const r = await upstream(ARK_CHAT_URL, ARK_KEY, b);
+      return send(res, r.code, 'application/json; charset=utf-8', r.text);
+    }
     if (p === '/api/deepseek/chat/completions') {
       if (!DS_KEY) return json(res, 412, { error: 'no_key' });
       if (!MODELS.has(b.model)) b.model = TEXT_MODEL;
@@ -142,7 +158,7 @@ const server = http.createServer(async (req, res) => {
       const r = await upstream(DS_BASE + '/chat/completions', DS_KEY, b);
       return send(res, r.code, 'application/json; charset=utf-8', r.text);
     }
-    if (p === '/api/seedream/images/generations') {
+    if (p === '/api/seedream/images/generations' || p === '/api/ark/images/generations') {
       if (!ARK_KEY) return json(res, 412, { error: 'no_key' });
       if (!SD_MODEL_RE.test(String(b.model || ''))) b.model = 'doubao-seedream-5-0-flash-260915';
       delete b.sequential_image_generation;

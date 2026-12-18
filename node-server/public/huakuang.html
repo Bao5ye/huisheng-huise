@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="thf-token" content="__THF_TOKEN__">
+<script src="config.js"></script>
+<title>孩子的画变绘本 · 绘声绘色</title>
+<style>
+:root{--paper:#FBF6EC;--card:#fff;--ink:#1F2430;--muted:#5C6270;--line:#E4DCCB;--accent:#D9534F;--accent2:#2F7D6D;--soft:#FDE9E2;--wood:#B9824B;--wood2:#8A5A2E;--sun:#F4B63F;--r:18px}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;max-width:980px;margin:0 auto}
+.logo{font-size:1.5rem;font-weight:800;color:var(--accent);letter-spacing:.06em}
+.sub{color:var(--muted);font-size:.9rem;flex:1;min-width:160px}
+main{max-width:980px;margin:0 auto;padding:0 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:14px 0;box-shadow:0 2px 10px rgba(80,60,20,.06)}
+h1{font-size:1.6rem;margin:.2em 0 .3em;line-height:1.35}
+h2{font-size:1.2rem;margin:.1em 0 .5em}
+p{margin:.4em 0}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.btn{border:2px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:.6em 1.3em;font-weight:700;cursor:pointer;min-height:48px}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.green{background:var(--accent2);border-color:var(--accent2)}
+.btn.sm{min-height:38px;padding:.35em 1em;font-size:.92rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:14px;padding:.55em 1.1em;cursor:pointer;min-height:48px;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:#8E2B27}
+label.f{display:block;font-weight:700;margin:.9em 0 .3em}
+.in,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:.6em .8em;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.in:focus,textarea:focus,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.steps span{font-size:.82rem;padding:.2em .7em;border-radius:999px;background:#EFE8DA;color:var(--muted)}
+.steps span.on{background:var(--accent);color:#fff}
+.steps span.ok{background:#DCEFE9;color:#1F5E52}
+.agents{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ag{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:.15em .8em;font-size:.85rem;background:#fff}
+.ag i{width:9px;height:9px;border-radius:50%;background:#CFC6B4;display:inline-block}
+.ag.run i{background:var(--sun);animation:pulse 1s infinite}
+.ag.done i{background:var(--accent2)}
+.ag.err i{background:#C0392B}
+@keyframes pulse{50%{opacity:.3}}
+.frame{position:relative;display:inline-block;padding:18px;background:linear-gradient(135deg,var(--wood),var(--wood2));border-radius:10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 8px 22px rgba(60,30,0,.25)}
+.frame .mat{background:#FFFDF7;padding:12px;box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
+.frame img,.frame canvas{display:block;max-width:100%;height:auto}
+.frame .plate{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:linear-gradient(#E9D08A,#C9A54E);color:#4A3510;font-size:.8rem;padding:.1em .9em;border-radius:4px;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.editor{position:relative;display:inline-block;touch-action:none;max-width:100%}
+.editor canvas{max-width:100%;height:auto;display:block;border-radius:6px}
+.editor .sel{position:absolute;border:3px dashed var(--accent);background:rgba(217,83,79,.12);pointer-events:none}
+.elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.el{border:2px solid var(--line);border-radius:14px;padding:.6em .8em;background:#fff}
+.el.low{border-style:dashed;border-color:var(--sun);background:#FFF8E6}
+.el b{display:block}
+.chat{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.msg{max-width:85%;padding:.6em .9em;border-radius:16px;font-size:1.08rem}
+.msg.ai{background:#EEF6F3;align-self:flex-start;border-bottom-left-radius:4px}
+.msg.kid{background:var(--soft);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.adult{background:#EEF0F7;align-self:flex-end;font-size:.95rem}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.slot{border:1px solid var(--line);border-radius:12px;padding:.4em .7em;font-size:.9rem;background:#FFFCF5}
+.slot.on{border-color:var(--accent2);background:#EAF6F2}
+.slot b{display:block;font-size:.8rem;color:var(--muted)}
+.mic{width:76px;height:76px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:2rem;cursor:pointer;box-shadow:0 4px 12px rgba(217,83,79,.35)}
+.mic.on{animation:pulse 1s infinite;background:#B23A36}
+.pages{display:grid;gap:12px}
+.pg{border:1px solid var(--line);border-radius:14px;padding:.7em .9em;background:#fff}
+.pg textarea{min-height:70px}
+q.kid{quotes:none;background:#FFE7A8;border-radius:4px;padding:0 .15em;font-weight:700}
+.book{display:grid;gap:22px}
+.spread{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.spread img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#F1EBDD}
+.spread .txt{padding:16px 22px;font-size:1.3rem;line-height:2}
+.spread .foot{display:flex;justify-content:space-between;padding:0 22px 12px;color:var(--muted);font-size:.78rem}
+.picwrap{position:relative}
+.picwrap .editbtn{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.92);border:2px solid var(--accent);color:var(--accent);border-radius:999px;padding:.3em .9em;font-weight:700;cursor:pointer;min-height:40px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.vers{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.vers button{border:3px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;width:84px}
+.vers button img{display:block;width:100%;border-radius:7px}
+.vers button[aria-current="true"]{border-color:var(--accent)}
+.vers small{display:block;font-size:.72rem;color:var(--muted)}
+.ph{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#F1EBDD;color:var(--muted)}
+.cover{text-align:center;padding:26px 16px 34px;background:radial-gradient(circle at 50% 30%,#FFF6E0,#F6E7C8)}
+.cover h1{font-size:2rem}
+.note{border-left:4px solid var(--accent2);background:#F2F8F6;padding:.6em .9em;border-radius:8px;margin:.6em 0}
+.warn{border-left:4px solid var(--accent);background:#FDF0EE;padding:.6em .9em;border-radius:8px;margin:.6em 0}
+details.adult{border:1px dashed var(--line);border-radius:12px;padding:.5em .9em;margin:.8em 0;background:#FFFDF8}
+details.adult summary{cursor:pointer;font-weight:700;color:var(--muted)}
+dialog{border:none;border-radius:18px;max-width:640px;width:calc(100% - 24px);padding:0}
+dialog::backdrop{background:rgba(20,20,30,.45)}
+dialog .in-d{padding:20px;max-height:80vh;overflow:auto}
+.err{color:#B3261E;font-weight:600}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid #E6DCC8;border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag{display:inline-block;font-size:.75rem;padding:0 .6em;border-radius:999px;background:#EFE8DA;color:var(--muted);margin-left:6px}
+@media (max-width:600px){html{font-size:16px}.card{padding:15px}.cover h1{font-size:1.6rem}.spread .txt{font-size:1.15rem}}
+@media print{header,.noprint,.agents,.steps{display:none!important}body{background:#fff}.spread{box-shadow:none;break-inside:avoid;page-break-after:always}main{max-width:none}}
+</style>
+<style>
+@media screen {
+:root{--paper:#fffbef;--ink:#413337;--muted:#6a5b58;--line:#e9dfcf;--r:22px;--sun:#ffb127;--display:"YouYuan","Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{min-height:100vh;background-image:radial-gradient(#f0dcbc80 1.2px,transparent 1.4px),radial-gradient(ellipse at top left,#ffe7e1,transparent 39%),radial-gradient(ellipse at top right,#ffefb2,transparent 38%);background-size:24px 24px,100% 100%,100% 100%;background-attachment:fixed}
+.top,.noprint:is(header){padding:14px 0;gap:10px;align-items:center;border-bottom:1.5px dashed #deccad}
+.brand,.logo{align-items:center}
+.logo{font-family:var(--display);display:inline-flex;align-items:center;font-weight:900;font-size:1.72rem;letter-spacing:.015em;white-space:nowrap;line-height:1.1}
+.logo svg{width:1.6em;margin-right:6px}
+.logo b:nth-of-type(1){color:#d95653}.logo b:nth-of-type(2){color:#087d71}.logo b:nth-of-type(3){color:#bc6606}.logo b:nth-of-type(4){color:#8354a9}
+.logo b:nth-of-type(odd){transform:rotate(-4deg)}.logo b:nth-of-type(even){transform:rotate(4deg) translateY(2px)}
+.sub{font-size:.83rem;line-height:1.5;font-weight:600}
+.card,.dock,.book,.spread,dialog{box-shadow:0 4px 0 #8155290b,0 8px 22px #75441909}
+.card{padding:clamp(15px,2.4vw,26px)}
+.card h2{font-size:1.24rem}
+.card>h2:first-child{display:flex;align-items:center;gap:.55em}
+.card>h2:first-child:before{content:'';width:.48em;height:1.02em;border-radius:10px;transform:rotate(9deg);background:var(--accent);flex:none}
+.btn,.mic{border-radius:16px;box-shadow:0 3px 0 color-mix(in srgb,var(--accent), #482013 22%);transition:transform .14s}
+.btn.ghost,.mic:not(.on){border:1.5px solid color-mix(in srgb,var(--accent) 40%,white);box-shadow:0 2px 0 var(--line)}
+:is(.top,header) .btn.ghost{color:var(--ink);border-color:var(--line);border-radius:99px;font-weight:700}
+.chip{border-radius:16px;box-shadow:0 2px 0 #7147210b;min-height:44px;transition:transform .15s,background .15s}
+.chip:not(.on):not([aria-pressed=true]):hover{border-color:var(--accent);background:var(--accent-soft,#fff1ed)}
+:is(.btn,.chip,.th,.mic):enabled:hover{transform:translateY(-2px)}
+:is(.btn,.chip,.th,.mic):enabled:active{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:3px solid #2167c3;outline-offset:3px}
+.in,.tf input,.tf textarea,.pg textarea{background:#fffcf7;border-width:1.5px;border-radius:14px}
+input[type=checkbox]{accent-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:#786b6b}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important} }
+}
+@media screen{
+:root{--accent:#bf4654;--accent2:#127768;--soft:#ffe9df}
+header.noprint{padding:14px 0;width:calc(100% - 32px);max-width:1012px}
+header.noprint .sub{min-width:120px;font-size:.78rem}
+main{max-width:1044px}
+.steps{margin:16px 0 0;padding:6px;background:white;border-radius:20px;border:1px solid var(--line);gap:5px}
+.steps span{flex:1;text-align:center;background:var(--paper);padding:8px 4px;border-radius:14px;font-weight:700;font-size:.91rem;white-space:nowrap}
+.draw-head{display:flex;align-items:center;gap:24px;margin-bottom:16px}
+.draw-head svg{width:30%;border-radius:18px;flex:none}
+.draw-head h1{font-family:var(--display)}
+.note{border-radius:14px;border-left:0;background:#eef8f3;padding:16px 20px}
+.note li+li{margin-top:4px}
+@media(max-width:730px){.draw-head{flex-direction:column;gap:12px}.draw-head svg{width:min(100%,290px)}.steps span{font-size:.8rem}.steps{flex-wrap:wrap}.steps span{flex-basis:20%}header.noprint{justify-content:center}}
+}
+</style>
+</head>
+<body>
+<header class="noprint">
+  <a class="logo" href="index.html" style="text-decoration:none">绘声绘色</a>
+  <span class="sub" id="hdrSub">魔法画框 · 孩子的画 + 孩子的话 → 孩子自己的绘本</span>
+  <a class="btn ghost sm" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">🏠 首页</a>
+  <button class="btn ghost sm" data-act="clear" id="hdrClear" hidden>结束并清除</button>
+  <button class="btn ghost sm" data-act="theory">设计依据</button>
+  <button class="btn ghost sm" data-act="settings">⚙ 设置</button>
+</header>
+<main id="app"></main>
+
+<dialog id="dlg"><div class="in-d" id="dlgBody"></div></dialog>
+
+<script>
+'use strict';
+/* =========================================================
+   魔法画框 Demo
+   流程：同意与年龄 → 拍照（裁剪、遮挡） → 看画 → 说画 → 写故事（守护员审核） → 画绘本 → 成书
+   原则：孩子是作者，AI 是助手；识别画作只为理解孩子想表达什么，不做任何心理评判。
+   原画与照片只保存在本页面内存中，关闭或点“结束并清除”即删除。
+   ========================================================= */
+
+/* 模型与密钥：两家服务商、五个智能体，各自选模型；密钥按服务商关联 */
+const PROVIDERS={ds:{name:'DeepSeek 官方',base:'https://api.deepseek.com',keyHint:'以 sk- 开头',keyRe:/^sk-/,console:'platform.deepseek.com'},
+  ark:{name:'火山方舟',base:'https://ark.cn-beijing.volces.com/api/v3',keyHint:'方舟控制台“API Key 管理”中创建，通常不以 sk- 开头',keyRe:/^(?!sk-)/,console:'console.volcengine.com/ark'}};
+/* [服务商, 模型 ID, 显示名, 说明] */
+const MODELS={
+  look:[['ark','doubao-seed-2-1-lite-260915','豆包 Seed 2.1 Lite','推荐 · 便宜、能看图'],['ark','doubao-seed-2-1-turbo-260628','豆包 Seed 2.1 Turbo','看得更细 · 贵约 4 倍'],['ark','deepseek-v4-1-flash-261017','DeepSeek V4.1 Flash（方舟）','也能看图'],['ds','deepseek-flash','DeepSeek V4.1 Flash（官方）','也能看图']],
+  guide:[['ds','deepseek-flash','DeepSeek V4.1 Flash（官方）','推荐'],['ark','deepseek-v4-1-flash-261017','DeepSeek V4.1 Flash（方舟）','同一模型，走方舟密钥'],['ark','deepseek-v4-1-flash-economy-261017','DeepSeek V4.1 Flash 经济版（方舟）','8 折，略慢'],['ark','doubao-seed-2-1-lite-260915','豆包 Seed 2.1 Lite','']],
+  write:[['ds','deepseek-flash','DeepSeek V4.1 Flash（官方）','推荐'],['ds','deepseek-v4-pro','DeepSeek V4 Pro（官方）','若账号仍可用'],['ark','deepseek-v4-1-flash-261017','DeepSeek V4.1 Flash（方舟）','同一模型，走方舟密钥'],['ark','doubao-seed-2-1-pro-260915','豆包 Seed 2.1 Pro','文笔备选 · 较贵']],
+  guard:[['ds','deepseek-flash','DeepSeek V4.1 Flash（官方）','推荐'],['ark','deepseek-v4-1-flash-261017','DeepSeek V4.1 Flash（方舟）',''],['ark','doubao-seed-2-1-lite-260915','豆包 Seed 2.1 Lite','']],
+  paint:[['ark','doubao-seedream-5-0-flash-260915','Seedream 5.0 Flash','推荐 · 快、便宜'],['ark','doubao-seedream-5-5-261028','Seedream 5.5','画质更好']]};
+const ROLES=[['look','看画师','看懂孩子的画','需要能看图的模型'],['guide','引导员','陪孩子聊画、提问',''],['write','作家','把孩子的故事写成书',''],['guard','守护员','儿童保护审核',''],['paint','画师','照着原画画插图','只能用方舟 Seedream']];
+const DEF={keys:{ds:'',ark:''},base:{ds:PROVIDERS.ds.base,ark:PROVIDERS.ark.base},
+  roles:{look:{p:'ark',m:'doubao-seed-2-1-lite-260915'},guide:{p:'ds',m:'deepseek-flash'},write:{p:'ds',m:'deepseek-flash'},guard:{p:'ds',m:'deepseek-flash'},paint:{p:'ark',m:'doubao-seedream-5-0-flash-260915'}},
+  remember:false,speak:true};
+function loadCfg(){const c=JSON.parse(JSON.stringify(DEF));try{const s=JSON.parse(localStorage.getItem('hk-cfg2')||'null');
+    if(s){Object.assign(c.keys,s.keys);Object.assign(c.base,s.base);for(const k in c.roles)if(s.roles&&s.roles[k]&&s.roles[k].m)c.roles[k]=s.roles[k];c.remember=!!s.remember;c.speak=s.speak!==false;}
+    else{const o=JSON.parse(localStorage.getItem('hk-cfg')||'null');if(o){c.keys.ds=(o.ds&&o.ds.key)||'';c.keys.ark=(o.ark&&o.ark.key)||'';c.remember=!!o.remember;}}}catch(e){}
+  /* 与绘本主应用共用密钥：主应用里勾选过“记住密钥”的，这里直接沿用 */
+  try{const k=JSON.parse(localStorage.getItem('thf-keys')||'null');if(k){if(!c.keys.ds&&k.t)c.keys.ds=k.t;if(!c.keys.ark&&k.a)c.keys.ark=k.a;}}catch(e){}
+  return c;}
+function saveCfg(){try{const c=JSON.parse(JSON.stringify(S.cfg));if(!c.remember)c.keys={ds:'',ark:''};localStorage.setItem('hk-cfg2',JSON.stringify(c));localStorage.removeItem('hk-cfg');}catch(e){}}
+
+const AGES=[['4-5','4–5 岁'],['5-6','5–6 岁'],['6-7','6–7 岁'],['7-8','7–8 岁']];
+const AGE={ '4-5':{pages:4,turns:3,chars:'每页 1–2 句，共 20–35 字',q:'问题不超过 12 个字，只用最常见的字词',grammar:'只需要一个角色做一件事，有一个开心的结果'},
+  '5-6':{pages:5,turns:4,chars:'每页 2–3 句，共 30–50 字',q:'问题不超过 16 个字',grammar:'按先后顺序讲 2–3 件事，有开头和结尾'},
+  '6-7':{pages:6,turns:5,chars:'每页 2–4 句，共 40–70 字',q:'问题不超过 20 个字',grammar:'有一个小问题，角色想办法解决'},
+  '7-8':{pages:6,turns:6,chars:'每页 3–5 句，共 60–90 字',q:'问题可以稍长，但一次只问一件事',grammar:'有问题、尝试（可以失败一次）、解决和感受'}};
+const STYLES=[['crayon','童趣手绘','保留蜡笔和彩笔的稚拙笔触、略不规则的线条和平涂色块，像孩子的画被细心整理成了绘本，温暖明亮'],
+  ['water','水彩绘本','柔和透明的水彩晕染，留白多，线条轻柔，色彩清新'],
+  ['pencil','彩铅温柔','细腻的彩色铅笔笔触，纸张纹理可见，色调温柔']];
+const SLOT_NAMES={setting:'在哪里·什么时候',character:'主角是谁',trigger:'发生了什么',attempt:'主角怎么做',outcome:'结果怎样',feeling:'心里感觉'};
+const STAGES={'涂鸦期':'多是线条和圈圈，意思主要靠孩子讲出来；少猜测、多倾听','前图式期':'开始画人和物，形状简单、位置自由（如“头足人”）；按孩子的说法命名','图式期':'有固定画法和地面线，常把“知道的”都画出来；可以问顺序和原因','写实萌芽期':'开始注意比例和细节；可以问更细的情节与感受'};
+
+const S={step:'start',cfg:loadCfg(),age:'',nick:'',consent:false,style:'crayon',
+  img:null,     /* 处理后的原画 dataURL（仅内存） */
+  look:null,    /* 看画结果 */
+  talk:[],      /* {who:'ai'|'kid'|'adult',text} */
+  vers:[],      /* 每张插画的历史版本（仅内存），用于修图后回退 */
+  slots:{},confirmed:{},turn:0,
+  story:null,review:null,pics:[],care:null,
+  ag:{look:'idle',guide:'idle',guard:'idle',write:'idle',paint:'idle'},busy:false,error:''};
+
+/* Use the same proxy prefix and per-tab access code as the home page. */
+const API=String(window.THF_API||'').trim().replace(/\/+$/,'');
+let BK=null;
+function bkHdr(){
+  let code='';
+  try{code=sessionStorage.getItem('thf-code')||'';}catch(e){}
+  return code?{'X-Access-Code':encodeURIComponent(code)}:{};
+}
+async function initBK(){
+  if(!API&&!/^https?:$/.test(location.protocol))return;
+  try{
+    const res=await fetch(API+'/api/status',{headers:bkHdr(),cache:'no-store'});
+    if(!res.ok)throw new Error('status');
+    const status=await res.json();
+    if(status.mode!=='web')throw new Error('mode');
+    BK=status;
+    if(BK.needCode&&!BK.codeOk){location.replace('index.html');return;}
+    document.getElementById('hdrSub').textContent='魔法画框 · 网页版';
+    render();
+  }catch(e){
+    if(API||window.THF_SERVER){
+      document.getElementById('app').innerHTML='<div class="card">暂时无法连接绘本服务，请检查配置后刷新页面。</div>';
+      return;
+    }
+  }
+  document.querySelector('[data-act="settings"]').disabled=false;
+  if(!BK)render();
+}
+const bkHas=pv=>!!(BK&&(pv==='ds'?BK.text:BK.ark));
+
+/* ---------------- 工具 ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseJSON(t){t=String(t||'').trim();t=t.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+  try{return JSON.parse(t);}catch(e){}const i=t.indexOf('{'),j=t.lastIndexOf('}');if(i>=0&&j>i){try{return JSON.parse(t.slice(i,j+1));}catch(e){}}return null;}
+function agSet(id,st){S.ag[id]=st;const el=document.querySelector('.ag[data-id="'+id+'"]');if(el)el.className='ag '+st;}
+/* 隐私：把孩子话里的手机号、门牌、身份证等去掉 */
+function redact(t){return String(t)
+  .replace(/1[3-9]\d{9}/g,'（电话已隐藏）')
+  .replace(/\d{17}[\dXx]|\d{15}/g,'（号码已隐藏）')
+  .replace(/[一-龥]{1,8}(路|街|巷|弄)\d+号(\d+室)?/g,'（地址已隐藏）')
+  .replace(/\d+(栋|幢|号楼)\d*(单元)?\d*(室)?/g,'（地址已隐藏）');}
+function errText(e){if(!e)return '出了点问题';const who=e.pv?PROVIDERS[e.pv].name:'';if(e.code==='no_key_local')return '服务器缺少'+who+'密钥，请联系管理员。';if(e.code==='bad_key')return (e.message&&/还没填/.test(e.message)?e.message+'。':who+'密钥不对或已失效。')+'请在“⚙ 设置”里检查'+(who?who+'的密钥':'')+'。';if(e.code==='no_model')return who+'：这个模型还没开通或 ID 不对，请在控制台开通后到“设置”里核对。';
+  if(e.code==='network')return '连不上模型接口。请检查网络；若浏览器拦截了直接访问，请使用云函数或 Node.js 代理。';if(e.code==='rate')return '请求太频繁或额度不足，请稍后再试。';return (e.message||'出了点问题')+'';}
+async function httpErr(r){if(r.status===403&&BK&&BK.needCode)return {code:'access',message:'请返回首页重新输入访问码。'};if(r.status===412)return {code:'no_key_local'};let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error.code))||j.message||JSON.stringify(j).slice(0,200);}catch(e){}
+  if(r.status===401||r.status===403)return {code:'bad_key',message:m};if(r.status===404||/model|endpoint/i.test(m)&&r.status===400&&/not\s*(exist|found)|does not/i.test(m))return {code:'no_model',message:m};
+  if(r.status===429||r.status===402)return {code:'rate',message:m};return {code:'http',status:r.status,message:'接口返回错误（'+r.status+'）'+(m?'：'+m:'')};}
+
+/* ---------------- 模型调用 ---------------- */
+async function post(url,key,body,pv){let r;const hd=Object.assign({'Content-Type':'application/json'},BK?bkHdr():{'Authorization':'Bearer '+key});
+  try{r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body)});}catch(e){throw {code:'network',pv};}
+  if(!r.ok){const e=await httpErr(r);e.pv=pv;throw e;}return r.json();}
+function roleCfg(role){const rc=S.cfg.roles[role],pv=rc.p;
+  if(BK){if(!bkHas(pv))throw {code:'no_key_local',pv};return {pv,key:'',model:rc.m,base:API+(pv==='ds'?'/api/deepseek':'/api/ark')};}
+  const key=(S.cfg.keys[pv]||'').trim();
+  if(!key)throw {code:'bad_key',pv,message:'还没填'+PROVIDERS[pv].name+'密钥'};return {pv,key,model:rc.m,base:S.cfg.base[pv].replace(/\/+$/,'')};}
+const NO_OPT={};  /* 记住哪些模型不接受可选参数，避免每次都先失败一次 */
+/* 统一的对话调用：先带上 JSON 模式与“关闭深度思考”，接口不认这些可选参数（400）时去掉重试 */
+async function chat(role,sys,text,o={}){const c=roleCfg(role);
+  const content=o.img?[{type:'image_url',image_url:{url:o.img}},{type:'text',text}]:text;
+  const body={model:c.model,messages:[{role:'system',content:sys},{role:'user',content}],temperature:o.temp==null?0.7:o.temp,max_tokens:o.max||4000,
+    response_format:{type:'json_object'},thinking:{type:'disabled'}};
+  const ok=c.pv+'|'+c.model;if(NO_OPT[ok]){delete body.response_format;delete body.thinking;}
+  let j;try{j=await post(c.base+'/chat/completions',c.key,body,c.pv);}
+  catch(e){if(e.code==='http'&&e.status===400&&!NO_OPT[ok]){delete body.response_format;delete body.thinking;try{j=await post(c.base+'/chat/completions',c.key,body,c.pv);}catch(e2){throw e;}NO_OPT[ok]=1;}else throw e;}
+  const m=j.choices&&j.choices[0]&&j.choices[0].message;const out=parseJSON(m&&m.content);
+  if(!out)throw {code:'http',pv:c.pv,message:'模型返回的格式不对，请重试'};return out;}
+async function seedream(prompt,refs){const c=roleCfg('paint');
+  const body={model:c.model,prompt:String(prompt).slice(0,1200),size:'1472x1104',response_format:'b64_json',watermark:false};
+  if(refs&&refs.length)body.image=refs.length===1?refs[0]:refs;
+  const j=await post(c.base+'/images/generations',c.key,body,c.pv);const d=j.data&&j.data[0];
+  if(!d||!(d.b64_json||d.url))throw {code:'http',message:(j.error&&j.error.message)||'没有返回图片'};return d.b64_json?'data:image/jpeg;base64,'+d.b64_json:d.url;}
+function shrink(src,max,q){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q||.85));};im.onerror=rej;im.src=src;});}
+
+/* ---------------- 朗读与语音输入（设备自带） ---------------- */
+let sayGen=0,sayAudio=null;
+function ttsPref(){try{const t=JSON.parse(localStorage.getItem('thf-tts')||'null');if(t&&t.voice)return {voice:String(t.voice),speed:String(t.speed||'-0.5')};}catch(e){}return {voice:'403011',speed:S.age==='4-5'?'-1':'-0.5'};}
+function ttsChunks(t){const out=[];let cur='';for(const seg of String(t).split(/(?<=[。！？!?；;…\n])/)){if((cur+seg).length>140&&cur){out.push(cur);cur='';}
+  let x=seg;while(x.length>140){out.push(x.slice(0,140));x=x.slice(140);}cur+=x;}if(cur.trim())out.push(cur);return out.map(x=>x.trim()).filter(Boolean);}
+async function cloudSay(t){const my=++sayGen,p=ttsPref();try{speechSynthesis.cancel();}catch(e){}if(sayAudio){sayAudio.pause();sayAudio=null;}
+  const fetchOne=x=>fetch(API+'/api/tts',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},bkHdr()),body:JSON.stringify({text:x,voice:p.voice,speed:p.speed})})
+    .then(r=>r.json()).then(j=>{const a=j&&j.Response&&j.Response.Audio;if(!a)throw new Error('tts');return 'data:audio/mp3;base64,'+a;});
+  const parts=ttsChunks(String(t).replace(/[「」“”]/g,''));let next=parts.length?fetchOne(parts[0]):null;
+  for(let i=0;i<parts.length;i++){let url;try{url=await next;}catch(e){if(my===sayGen)localSay(parts.slice(i).join(''));return;}
+    if(my!==sayGen)return;next=i+1<parts.length?fetchOne(parts[i+1]):null;
+    await new Promise(res=>{sayAudio=new Audio(url);sayAudio.onended=res;sayAudio.onerror=res;sayAudio.play().catch(res);});if(my!==sayGen)return;}}
+function stopSay(){sayGen++;if(sayAudio){sayAudio.pause();sayAudio=null;}try{speechSynthesis.cancel();}catch(e){}}
+function say(t){if(!S.cfg.speak)return;let device=false;try{device=JSON.parse(localStorage.getItem('thf-tts')||'{}').engine==='system';}catch(e){}if(BK&&BK.tts&&!device){cloudSay(t);return;}localSay(t);}
+function localSay(t){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[「」“”]/g,''));u.lang='zh-CN';u.rate=S.age==='4-5'?0.85:0.95;speechSynthesis.speak(u);}catch(e){}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function listen(onText,onEnd){if(!SR)return false;try{rec=new SR();rec.lang='zh-CN';rec.interimResults=true;rec.continuous=false;let fin='';
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;fin=t;onText(t,false);};rec.onerror=()=>{};rec.onend=()=>{rec=null;onEnd(fin);};rec.start();return true;}catch(e){return false;}}
+
+/* ---------------- 智能体提示词 ---------------- */
+const P_LOOK=`你是“看画师”，为 4–8 岁儿童绘本创作服务。你只负责客观描述一张儿童画里画了什么，帮助后面的引导员向孩子提问。
+理论依据：Lowenfeld 儿童美术发展阶段（涂鸦期约2–4岁、前图式期约4–7岁、图式期约7–9岁、写实萌芽期约9岁后）与 Luquet 的“智力写实”观点——儿童画的是他们“知道的”而不是“看到的”，形状、比例、透明画法、多视角并置都是正常的发展特征，不是错误。
+严格规则：
+1. 只描述形式与内容（形状、颜色、位置、可能是什么），不做任何心理、情绪、家庭关系、智力或能力方面的推断或评价，不使用房树人等投射测验的任何解读。
+2. 儿童画抽象，拿不准就把 sure 标为“低”，并在 what 里写成“可能是…或…”。宁可少猜，把命名权留给孩子。
+3. 发展阶段只依据画面形式特征估计，仅用于调整提问方式；stage_signs 只列客观特征（如“头足人”“基底线”“X光画法”“太阳在角落”）。
+4. 隐私：如果画面上有手写的姓名、学校、电话、地址，或照片里拍到了真人面孔，在 privacy 中标出，并给出大致位置（左上/右下等）。
+5. 安全：画面若含武器、打斗、怪兽、哭泣等，属于儿童画常见内容，level 记为 "gentle"（故事里会温和处理），不要夸大。只有画面明显表现人身受到严重伤害、自我伤害等可能需要大人关注的内容时，level 才记为 "adult"，note 只客观描述画面，不下结论。
+6. 如果这不是儿童画（例如是真人照片、截图），is_child_drawing 记为 false。
+只输出 JSON，格式：
+{"is_child_drawing":true,"title_guess":"用孩子能懂的话给这幅画起的暂定名字","elements":[{"id":"e1","what":"一个圆圆的橙色小人（可能是小朋友或小动物）","kind":"角色|物体|场景|符号","sure":"高|中|低","where":"画面中间","colors":["橙"]}],"palette":["主要颜色"],"composition":"一句话说明构图","stage":"涂鸦期|前图式期|图式期|写实萌芽期","stage_signs":["客观特征"],"privacy":{"written_info":false,"real_face":false,"where":""},"safety":{"level":"none|gentle|adult","note":""},"opening_question":"给孩子的第一个开放式问题"}`;
+
+function pGuide(){const a=AGE[S.age];return `你是“引导员”，正在陪一位 ${S.age} 岁的孩子聊他自己画的画，目的是请孩子把画里的故事讲出来。孩子是作者，你只是好奇的听众。
+方法依据：维果茨基“最近发展区”与支架式提问（只在孩子需要时给一点提示）；Stein & Glenn 故事语法（背景、角色、起因、尝试、结果、感受）用来发现故事还缺哪一环，用提问请孩子自己补上，绝不替孩子编。
+这个年龄的故事要求：${a.grammar}。
+提问规则：
+1. 一次只问一个开放式问题，${a.q}；语气温暖、像好朋友。用“给我讲讲…”“然后呢？”“它想做什么呀？”这类问题，不问“这是猫吗？”这类是非题。
+2. 永远接受孩子的说法，不纠正、不评价画得像不像。孩子说“不知道”或不想说时，给两个简单选项让他挑，或者换个话题；不要追问。
+3. 画里的东西以孩子的命名为准，记录到 confirmed（id 对应看画清单；孩子新讲到的东西用 new1、new2）。
+4. 隐私：孩子说出真实姓名、学校、住址、电话时，不要复述，把这些词放进 redact，并把它们从 slots 中去掉。
+5. 关怀：如果孩子的话表达了自己在现实中被伤害、害怕某个人、不安全或想伤害自己，care.level 记为 "adult"，note_for_adult 用一两句客观转述孩子原话的要点，不做判断、不下诊断；next_question 改为一句温柔、不追问的话（如“谢谢你告诉我，我们请大人一起来陪陪你好吗？”）。故事里的怪兽、打仗等想象内容不算，记为 "none"。
+6. 已经问了 ${S.turn} 轮，最多 ${a.turns} 轮。故事语法的主要几环有了、或轮数用完时，done 记为 true，next_question 改为一句鼓励的话（如“太棒了！我们去把你的故事做成书吧！”）。
+只输出 JSON：{"confirmed":{"e1":"孩子对它的叫法"},"slots":{"setting":"","character":"","trigger":"","attempt":"","outcome":"","feeling":""},"next_question":"","done":false,"care":{"level":"none","note_for_adult":""},"redact":[]}
+slots 里尽量用孩子自己的词，没讲到的留空字符串。`;}
+
+function pWrite(){const a=AGE[S.age];return `你是“作家”，把一位 ${S.age} 岁孩子自己的画和他讲的故事，整理成一本 ${a.pages} 页的图画书。孩子是作者，你是帮孩子执笔的人。
+原则：
+1. 故事、角色、名字、颜色全部以孩子的画和孩子的话为准；不新增孩子没提到的主要角色，不改变孩子安排的结局。孩子没讲到的环节，只做最少、最自然的衔接。
+2. 尽量原样保留孩子的话：从“孩子原话”里挑 ${Math.min(a.pages,4)} 处以上最有童趣的句子或词，原样写进正文，并用「」括起来；kid_words 列出这些原话（必须与正文中「」里的内容完全一致）。孩子的语病可以保留，那是童趣。
+3. 语言：${a.chars}；短句、有节奏，可以有象声词和一句反复出现的话；不说教、不在结尾讲道理。
+4. 儿童保护：内容温暖安全。怪兽、打斗等想象元素可以保留，但要写成不吓人的样子，冲突最后得到化解；不出现流血、死亡细节、恐怖描写、真实品牌、真实人名和任何个人信息。
+5. 每页给出插画描述 scene：画面里有谁、在做什么、在哪里，角色外形要沿用孩子画里的样子（写清颜色和形状特点）。
+只输出 JSON：{"title":"书名","pages":[{"text":"正文","scene":"插画描述"}],"kid_words":["孩子原话"],"cover_scene":"封面画面描述"}`;}
+
+const P_GUARD=`你是“守护员”，负责在儿童绘本出版前做儿童保护审核。读者是 4–8 岁儿童。
+逐页检查：1) 是否有暴力、血腥、恐怖、危险行为示范（如独自玩火、跟陌生人走）、歧视或刻板印象、成人内容、真实品牌和个人信息；2) 是否有说教式结尾；3) 措辞是否适龄。
+处理方式：只做必要的最小修改，必须保留正文里用「」括起来的孩子原话（除非原话本身不安全，此时改写并在 issues 中说明）。没有问题就原样返回。
+只输出 JSON：{"ok":true,"issues":["发现的问题及处理，没有就空数组"],"pages":[{"text":"审核后的正文","scene":"审核后的插画描述"}]}`;
+
+/* ---------------- 流程动作 ---------------- */
+async function doLook(){S.error='';S.busy=true;agSet('look','run');render();
+  try{const img=await shrink(S.img,1024,.85);
+    const r=await chat('look',P_LOOK,'这是一位 '+S.age+' 岁孩子画的画。请按要求输出 JSON。',{img,temp:0.2,max:3000});
+    if(!Array.isArray(r.elements))r.elements=[];r.elements.forEach((e,i)=>{if(!e.id)e.id='e'+(i+1);});
+    S.look=r;agSet('look','done');S.step='look';
+    S.talk=[{who:'ai',text:r.opening_question||'给我讲讲你画的是什么吧！'}];S.turn=0;S.slots={};S.confirmed={};
+  }catch(e){agSet('look','err');S.error=errText(e);}
+  S.busy=false;render();if(S.step==='look')say(S.look.opening_question||'');}
+
+async function sendKid(text,who){text=redact(String(text||'').trim());if(!text||S.busy)return;
+  S.talk.push({who:who||'kid',text});S.turn++;S.busy=true;S.error='';agSet('guide','run');render();
+  try{const ctx={看画清单:(S.look.elements||[]).map(e=>({id:e.id,what:e.what,sure:e.sure})),已确认:S.confirmed,已有故事要素:S.slots,
+      对话:S.talk.map(m=>(m.who==='ai'?'引导员：':m.who==='adult'?'大人补充：':'孩子：')+m.text)};
+    const r=await chat('guide',pGuide(),JSON.stringify(ctx,null,1),{temp:0.6,max:2000});
+    (r.redact||[]).forEach(w=>{if(!w)return;const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');S.talk.forEach(m=>{m.text=m.text.replace(re,'（已隐藏）');});});
+    if(r.confirmed&&typeof r.confirmed==='object')Object.assign(S.confirmed,r.confirmed);
+    if(r.slots&&typeof r.slots==='object')for(const k in SLOT_NAMES)if(r.slots[k])S.slots[k]=redact(r.slots[k]);
+    agSet('guide','done');
+    if(r.care&&r.care.level==='adult'){S.care={note:r.care.note_for_adult||'',reply:r.next_question||''};S.talk.push({who:'ai',text:r.next_question||'谢谢你告诉我，我们请大人一起来陪陪你好吗？'});S.step='pause';}
+    else{const q=r.next_question||'然后呢？';S.talk.push({who:'ai',text:q});if(r.done||S.turn>=AGE[S.age].turns)S.talkDone=true;say(q);}
+  }catch(e){agSet('guide','err');S.error=errText(e);S.talk.pop();S.turn--;}
+  S.busy=false;render();const box=$('#chatEnd');if(box)box.scrollIntoView({block:'end',behavior:'smooth'});}
+
+function kidWords(){return S.talk.filter(m=>m.who==='kid').map(m=>m.text);}
+async function doWrite(){S.error='';S.busy=true;S.step='story';agSet('write','run');agSet('guard','idle');S.story=null;S.review=null;render();
+  try{const ctx={年龄:S.age,小作者昵称:S.nick||'小画家',画里有什么:(S.look.elements||[]).map(e=>({id:e.id,看画师描述:e.what,孩子的叫法:S.confirmed[e.id]||''})),
+      孩子新讲到的:Object.keys(S.confirmed).filter(k=>/^new/.test(k)).map(k=>S.confirmed[k]),主要颜色:S.look.palette,故事要素:S.slots,孩子原话:kidWords(),大人补充:S.talk.filter(m=>m.who==='adult').map(m=>m.text)};
+    const st=await chat('write',pWrite(),JSON.stringify(ctx,null,1),{temp:0.8,max:6000});
+    if(!Array.isArray(st.pages)||!st.pages.length)throw {code:'http',message:'没有写出故事，请重试'};
+    agSet('write','done');agSet('guard','run');render();
+    const gv=await chat('guard',P_GUARD,JSON.stringify({title:st.title,pages:st.pages},null,1),{temp:0.2,max:6000});
+    if(Array.isArray(gv.pages)&&gv.pages.length===st.pages.length)gv.pages.forEach((p,i)=>{if(p&&p.text)st.pages[i].text=p.text;if(p&&p.scene)st.pages[i].scene=p.scene;});
+    S.review={ok:gv.ok!==false,issues:Array.isArray(gv.issues)?gv.issues:[]};
+    st.pages.forEach(p=>{p.text=redact(p.text);});
+    S.story=st;agSet('guard','done');
+  }catch(e){if(S.ag.write==='run')agSet('write','err');else agSet('guard','err');S.error=errText(e);}
+  S.busy=false;render();}
+
+function kept(){if(!S.story)return {n:0,list:[]};const all=S.story.pages.map(p=>p.text).join('\n');const list=[];all.replace(/「([^」]+)」/g,(m,a)=>{list.push(a);});return {n:list.length,list};}
+function stylePrompt(){const s=STYLES.find(x=>x[0]===S.style)||STYLES[0];return '儿童绘本插画，'+s[2]+'。';}
+async function doPaint(){S.error='';S.busy=true;S.step='paint';agSet('paint','run');S.pics=new Array(S.story.pages.length+1).fill(null);render();
+  const ref=await shrink(S.img,768,.85);const base='参考图是一位 '+S.age+' 岁孩子自己画的画。请严格沿用参考图中角色的造型特点、比例感觉和颜色（例如头大身小、圆圆的身体、孩子选用的颜色），保留孩子画作的稚拙可爱，不要画成写实风格，也不要换成别的角色。'+stylePrompt()+'画面温暖安全，不出现任何文字、字母和水印。';
+  let first=null,fails=0;
+  const jobs=[{i:0,scene:S.story.cover_scene||S.story.pages[0].scene,cover:true}].concat(S.story.pages.map((p,k)=>({i:k+1,scene:p.scene})));
+  for(const jb of jobs){try{const refs=first?[ref,first]:[ref];
+      const url=await seedream(base+(jb.cover?'这是封面，主角在画面中央。':'')+'画面内容：'+jb.scene,refs);
+      setPic(jb.i,url);if(!first&&!jb.cover)first=await shrink(url,768,.85);}
+    catch(e){fails++;S.pics[jb.i]={err:errText(e)};if(e.code==='bad_key'||e.code==='no_model'){S.error=errText(e);break;}}
+    render();}
+  agSet('paint',fails?'err':'done');S.busy=false;S.step='book';render();}
+
+/* ---------------- 图片编辑（裁剪、遮挡、旋转、提亮纸面） ---------------- */
+const ED={mode:'',drag:null,canvas:null};
+function loadPhoto(file){if(!file)return;if(!/^image\//.test(file.type)){S.error='请选择一张图片';render();return;}
+  const fr=new FileReader();fr.onload=async()=>{try{S.img=await shrink(fr.result,1600,.9);S.error='';S.look=null;render();}catch(e){S.error='这张图片打不开，请换一张';render();}};fr.readAsDataURL(file);}
+function drawEditor(){const cv=$('#edCanvas');if(!cv||!S.img)return;ED.canvas=cv;const im=new Image();im.onload=()=>{cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0);};im.src=S.img;}
+function edApply(fn){const cv=ED.canvas;if(!cv)return;const out=fn(cv);S.img=out.toDataURL('image/jpeg',.9);S.look=null;render();}
+function rotate(){edApply(cv=>{const c=document.createElement('canvas');c.width=cv.height;c.height=cv.width;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(Math.PI/2);x.drawImage(cv,-cv.width/2,-cv.height/2);return c;});}
+function brighten(){edApply(cv=>{const x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height),p=d.data,hist=[[],[],[]];
+  for(let i=0;i<p.length;i+=16){hist[0].push(p[i]);hist[1].push(p[i+1]);hist[2].push(p[i+2]);}
+  const w=hist.map(h=>{h.sort((a,b)=>a-b);return Math.max(120,h[Math.floor(h.length*.9)]);});
+  for(let i=0;i<p.length;i+=4)for(let c=0;c<3;c++)p[i+c]=Math.min(255,p[i+c]*255/w[c]);x.putImageData(d,0,0);return cv;});}
+function edPoint(e){const cv=ED.canvas,r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height,cx:e.clientX-r.left,cy:e.clientY-r.top};}
+function edDown(e){if(!ED.mode||!ED.canvas)return;e.preventDefault();ED.drag={a:edPoint(e),b:edPoint(e)};edBox();ED.canvas.setPointerCapture&&ED.canvas.setPointerCapture(e.pointerId);}
+function edMove(e){if(!ED.drag)return;ED.drag.b=edPoint(e);edBox();}
+function edUp(){if(!ED.drag)return;const {a,b}=ED.drag;ED.drag=null;edBox();const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y);if(w<12||h<12)return;
+  const mode=ED.mode;ED.mode='';
+  if(mode==='crop')edApply(cv=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);return c;});
+  else edApply(cv=>{const ctx=cv.getContext('2d'),s=Math.max(10,Math.round(Math.min(w,h)/6));
+    for(let yy=y;yy<y+h;yy+=s)for(let xx=x;xx<x+w;xx+=s){const px=ctx.getImageData(Math.min(cv.width-1,xx+s/2),Math.min(cv.height-1,yy+s/2),1,1).data;ctx.fillStyle='rgb('+px[0]+','+px[1]+','+px[2]+')';ctx.fillRect(xx,yy,s,s);}
+    ctx.fillStyle='rgba(240,235,225,.55)';ctx.fillRect(x,y,w,h);return cv;});}
+function edBox(){const el=$('#edSel');if(!el)return;if(!ED.drag){el.style.display='none';return;}const a=ED.drag.a,b=ED.drag.b;
+  Object.assign(el.style,{display:'block',left:Math.min(a.cx,b.cx)+'px',top:Math.min(a.cy,b.cy)+'px',width:Math.abs(a.cx-b.cx)+'px',height:Math.abs(a.cy-b.cy)+'px'});}
+
+/* ---------------- 渲染 ---------------- */
+const STEP_LABEL=[['start','准备'],['photo','拍画'],['look','看画'],['talk','说画'],['story','写故事'],['paint','画绘本'],['book','成书']];
+function stepsBar(){const order=STEP_LABEL.map(s=>s[0]);let cur=S.step==='pause'?'talk':S.step;const ci=order.indexOf(cur);
+  return '<div class="steps noprint">'+STEP_LABEL.map((s,i)=>'<span class="'+(i===ci?'on':i<ci?'ok':'')+'">'+s[1]+'</span>').join('')+'</div>';}
+function agentsBar(){const A=[['look','看画师'],['guide','引导员'],['write','作家'],['guard','守护员'],['paint','画师']];
+  return '<div class="agents noprint">'+A.map(a=>'<span class="ag '+S.ag[a[0]]+'" data-id="'+a[0]+'"><i></i>'+a[1]+'</span>').join('')+'</div>';}
+function errBox(){return S.error?'<p class="err" role="alert">'+esc(S.error)+'</p>':'';}
+function keysOk(){return Object.values(S.cfg.roles).every(r=>BK?bkHas(r.p):(S.cfg.keys[r.p]||'').trim());}
+
+/* 界面图形只用于导航，不写入绘本或模型输入。 */
+const artUI=(()=>{
+const ink='#492F32';
+const dot=(x,y,r,c=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const group=(x,y,scale,angle,inside)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${inside}</g>`;
+const svg=(view,inner)=>`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="${view}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const star=(x,y,r,c)=>group(x,y,r/10,12,`<path fill="${c}" d="M0-12Q2-2 11 0 2 2 0 12-2 3-11 0-2-2 0-12"/>`);
+const sprig=(x,y,s,a,c)=>group(x,y,s,a,`<path fill="${c}" d="M0 0Q-43-36-29-41Q-16-46-4-15Q-17-71 2-69Q17-68 6-14Q15-45 32-43Q44-38 0 0"/>`);
+const flower=(x,y,r,c)=>group(x,y,r/10,15,[0,72,144,216,288].map(a=>group(0,0,1,a,dot(0,-6,5,c))).join('')+dot(0,0,4,'#ffb82d'));
+const cloud=(x,y,s)=>group(x,y,s,0,'<path fill="#fffdf5" d="M-46 0C-65-2-54-22-35-20C-32-57 13-55 16-25C34-35 43-20 42-12C64-15 65 1 45 1Z"/>');
+const book=`<path fill="#fff8df" stroke="#714733" stroke-width="2" d="M-76-51Q-42-53 0-31Q36-53 76-51V3H-76Z"/><path d="M-82-44Q-37-42 0-25Q42-43 82-44L76 9Q40 8 0 23Q-39 9-76 9Z" stroke="#8F343E" stroke-width="3" fill="#e55765"/><path d="M1-23Q41-41 81-42L75 8Q33 9 1 22Z" fill="#FA7770"/><path d="M0-24V21" stroke="#be454d" stroke-width="4"/>${star(41,-10,12,'#ffe89b')}<path d="M-62-23l27 6m-24 4 14 3" fill="none" stroke="#ff9e8b" stroke-width="4"/>`;
+const face=(kind)=>{
+ const bunny=kind==='bunny',cat=kind==='cat',panda=kind==='panda',fox=kind==='fox',koala=kind==='koala';
+ const fur=bunny?'#fffaf0':panda?'#fffdf6':cat?'#ffb63f':fox?'#f78d4f':koala?'#a7bcdc':'#db9255';
+ let ears='',eyes='';
+ for(const side of [-1,1]){
+ ears+=`<g transform="scale(${side} 1)">`+(bunny?`<rect x="12" y="-109" width="31" height="85" rx="16" fill="${fur}" transform="rotate(9 28 -35)"/><path d="M25-52L32-91" stroke="#fab5a7" stroke-width="13"/>`:cat||fox?`<path d="M15-39Q51-82 56-65L62-7Z" fill="${fur}"/><path d="M30-40L50-58L54-23Z" fill="#ee8168"/>`:dot(50,-37,koala?31:23,panda?ink:fur)+dot(50,-37,koala?20:13,panda?'#775556':koala?'#eee9ee':'#b56445'))+'</g>';
+ eyes+=`<g transform="scale(${side} 1)">`+(panda?'<ellipse cx="27" cy="-2" rx="15" ry="19" fill="#524146" transform="rotate(30 27 -2)"/>':'')+`<ellipse cx="26" cy="-1" rx="4.2" ry="5.8" fill="${panda?'white':ink}"/><ellipse cx="43" cy="13" rx="10" ry="6.6" fill="${bunny||panda?'#ffb2ab':'#f47c68'}"/>`+(cat?'<path d="M49 6l21-5M50 15l21 5" stroke="#723e2e" stroke-width="2.8"/>':'')+'</g>';
+ }
+ return ears+`<path d="M-66 2C-65-39-39-55 0-55C43-55 64-35 66 1C72 40 40 52 0 52C-45 52-70 37-66 2" fill="${fur}"/>`+
+ (fox?'<path d="M-64 5Q-32-15 0 18Q25-16 64 5Q68 49 0 52Q-62 50-64 5" fill="#fff2d9"/>':bunny||panda?'':`<ellipse cx="0" cy="18" rx="${cat?30:25}" ry="19" fill="#ffedce"/>`)+
+ (cat?'<path d="M-20-49l7 18M0-51v22M20-49l-7 18" stroke="#d7742b" stroke-width="7"/>':'')+
+ eyes+`<path d="M-11 16Q-6 23 0 15Q7 23 12 15M0 15V9" fill="none" stroke="${ink}" stroke-width="3.4"/>`+(koala?'<ellipse cy="4" rx="8" ry="11" fill="#493542"/>':`<path d="M-7 5Q0 1 7 5Q9 8 0 13Q-10 8-7 5" fill="${ink}"/>`);
+};
+const chick=dot(0,0,19,'#ffca39')+'<path d="M0-17q-7-15-10-9t10 9q13-11 5-12q-6 0-5 12" fill="#ed9931"/>'+dot(-8,-1,2.2)+dot(8,-1,2.2)+'<path d="M-6 4L0 1 7 4 0 9Z" fill="#fa7948"/>';
+const pencil=`<rect x="-13" y="-89" width="26" height="105" rx="4" fill="#ffbb33" stroke="#ac5a32" stroke-width="2"/><path d="M5-85V15" stroke="#ff9137" stroke-width="9"/><path fill="#ffdba2" d="M-14 15L0 44 14 15 5 11 0 17-7 11Z"/><path d="M-6 32L0 45 6 32Z" fill="#563f40"/><rect x="-14" y="-107" width="28" height="25" rx="8" fill="#fc7874"/><path d="M-13-83H13" stroke="#478f8b" stroke-width="11"/>`;
+const glasses='<g stroke="#523945" stroke-width="4" fill="none"><circle cx="-26" r="18"/><circle cx="26" r="18"/><path d="M-8 0Q0-7 8 0"/></g>';
+function portrait(id){
+ const [kind,color,extra]={
+ librarian:['bear','#288875',glasses+group(0,64,.75,0,book)],
+ garden:['bunny','#ee9452',flower(42,-44,16,'#ff8686')+flower(0,58,14,'#fff9de')],
+ primary:['cat','#9774cc',glasses+group(50,55,.67,23,pencil)],
+ parent:['panda','#6582ca',group(42,48,.51,8,face('panda'))],
+ elder:['koala','#e7a453',glasses+'<path d="M-43 43Q0 65 43 43" fill="none" stroke="#c56050" stroke-width="13"/>'],
+ child:['fox','#ef7386',group(3,-67,.92,8,chick)]
+ }[id];
+ return svg('0 0 144 132',star(14,42,8,'#f7b62e')+star(126,27,6,'#f09175')+group(72,kind==='bunny'?84:74,kind==='bunny'?.73:.78,-4,`<circle cy="87" r="56" fill="${color}"/>`+face(kind)+extra));
+}
+const meadow=(pink)=>`<path fill="${pink?'#ffb696':'#80d1b1'}" d="M0 150Q74 106 194 175L320 183Q424 105 500 151V240H0Z"/><path fill="${pink?'#ffce90':'#b7dc85'}" d="M0 197Q139 146 291 213Q462 143 500 171V240H0Z"/>`+sprig(43,211,1.1,-19,'#4aab92')+sprig(461,227,1.21,22,'#48a68c')+sprig(406,217,.76,-12,'#6bb875')+sprig(96,242,.89,2,'#6bb875')+flower(28,171,13,'#fff')+flower(467,176,15,'#fc7471')+flower(84,192,11,'#fff5de')+flower(428,211,13,'#fff9ed')+flower(15,229,15,'#ff8a77');
+function scene(pink){
+ let inside='<rect width="500" height="240" fill="'+(pink?'#ffe0d9':'#c8efed')+'"/>'+cloud(52,76,.83)+cloud(446,60,.8)+star(110,41,13,'#ffb635')+star(390,93,12,'#fff')+star(41,109,8,'#fff')+meadow(pink);
+ if(!pink){
+ inside+=group(192,125,1.06,-6,'<circle cy="89" r="73" fill="#449d92"/>'+face('bear')+glasses)+group(174,45,1.06,-10,chick)+group(314,140,.98,7,'<circle cy="83" r="58" fill="#fc977b"/>'+face('bunny')+flower(43,-42,12,'#ff817a'))+
+ group(248,211,1.24,2,book)+dot(148,197,15,'#db9255')+dot(345,208,14,'#fffaf0')+star(87,123,12,'#ff9c46')+star(395,32,10,'#fff')+`<path d="M231 65C207 47 228 38 231 51C242 35 252 54 231 65Z" fill="#ff7e77"/>`;
+ }else{
+ inside+=group(196,123,1,-9,`<rect x="-107" y="-79" width="214" height="161" rx="7" fill="#CF826344"/><rect x="-108" y="-84" width="214" height="161" rx="7" fill="#fffff6"/><path d="M-34-82L32-86" stroke="#7fd6c3" stroke-width="21" opacity=".82"/>`+
+ ['#ff867d','#ffc144','#8fc375','#74cace','#ad95d6'].map((c,i)=>`<path stroke="${c}" stroke-width="9" fill="none" d="M${-73+i*9} 32A${69-i*9} ${74-i*9} 0 0 1 ${65-i*9} 32"/>`).join('')+
+ cloud(-66,42,.55).replace('#fffdf5','#bfe8f4')+cloud(58,42,.6).replace('#fffdf5','#bfe8f4')+
+ group(66,-41,1,6,dot(0,0,18,'#ffd145')+dot(-6,-1,1.8)+dot(6,-1,1.8)+'<path d="M-3 5Q0 9 4 5" fill="none" stroke="#9e4c2b" stroke-width="2"/>'+Array.from({length:10},(_,i)=>group(0,0,1,i*36,'<path d="M0-23V-29" stroke="#ffb03d" stroke-width="3"/>')).join(''))+star(-74,-40,9,'#f49392'))+
+ group(352,143,1.02,8,'<circle cy="98" r="70" fill="#4ea6ad"/>'+face('cat')+'<path d="M-45-48C-63-91 26-104 38-64Q13-39-45-48" fill="#ed5665"/><path d="M-40-49Q-5-44 33-61M-9-80L-17-95" fill="none" stroke="#bb3d57" stroke-width="8"/>')+
+ group(267,170,1.08,-32,pencil)+dot(291,195,18,'#ffb63f')+dot(372,226,19,'#ffb63f')+star(406,113,13,'#ffd14b')+star(56,130,10,'#fb8866');
+ }
+ return svg('0 0 500 240',inside);
+}
+const logo=svg('0 0 64 60','<path d="M5 18Q16 16 32 26Q46 15 59 18V48Q46 46 32 55Q18 47 5 48Z" fill="#40aa99" stroke="#22746a" stroke-width="3"/><path d="M10 13Q19 12 32 21Q46 12 54 13V42Q42 42 32 49Q23 42 10 42Z" fill="#fff7d8" stroke="#704733" stroke-width="2"/><path d="M32 24V46" stroke="#e3b875" stroke-width="2"/>'+dot(19,28,2)+dot(44,28,2)+'<path d="M24 33Q32 41 40 33" stroke="#583d35" stroke-width="2.5" fill="none"/>'+star(32,9,8,'#ffad1e'));
+const sparks=svg('0 0 54 54',star(22,28,15,'#ffb52d')+star(41,10,7,'#f88985')+dot(41,43,3,'#57bfaa'));
+return {scene,portrait,logo,sparks};
+})();
+document.querySelector('header .logo').innerHTML=artUI.logo+'<b>绘</b><b>声</b><b>绘</b><b>色</b>';
+function vStart(){return `<div class="card"><div class="draw-head">${artUI.scene(true)}<div><h1>把孩子的画，变成孩子自己的绘本</h1>
+<p class="muted">给孩子的画拍张照，听孩子讲讲画里的故事，智能体帮忙把它做成一本有插画、能朗读的小书。孩子是作者，AI 只是帮忙执笔。</p></div></div>
+${keysOk()?'':(BK?'<div class="warn">服务器缺少所选模型的密钥，请联系管理员配置 DeepSeek 和火山方舟。</div>':'<div class="warn">先点右上角“⚙ 设置”，选好每个智能体用的模型，并填好对应的密钥。</div>')}
+<label class="f">小作者几岁？</label>
+<div class="chips">${AGES.map(a=>`<button class="chip" data-act="age" data-v="${a[0]}" aria-pressed="${S.age===a[0]}">${a[1]}</button>`).join('')}</div>
+<label class="f" for="nick">小作者的笔名（可选）</label>
+<input class="in" id="nick" maxlength="10" placeholder="例如：小星星、豆豆。请不要填真实全名" value="${esc(S.nick)}">
+<div class="note small" style="margin-top:14px"><b>写给家长、教师和馆员：</b>
+<ul style="margin:.3em 0 .2em;padding-left:1.2em">
+<li>照片和原画只在本页面内存里使用，不上传保存，关闭页面或点“结束并清除”即删除；仅在生成时发送给模型服务商（DeepSeek、火山方舟）处理；本应用不会用它们训练模型。</li>
+<li>系统只“看懂画了什么”，<b>不会</b>从画里推断孩子的情绪、性格或家庭情况。</li>
+<li>拍照前请避开孩子的脸；画上若写了姓名、学校、电话，下一步可以用“遮挡”盖住。</li>
+<li>成书由 AI 协助生成，会标注“AI 协助绘制”，请大人先看一遍再与孩子分享。</li></ul></div>
+<label class="row" style="margin:12px 0;gap:8px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="consent" ${S.consent?'checked':''} style="width:22px;height:22px;flex:none;margin-top:4px"> <span>我是孩子的监护人（或已获得监护人同意），了解以上说明。</span></label>
+<div class="row"><button class="btn" data-act="toPhoto" ${S.age&&S.consent&&keysOk()?'':'disabled'}>开始 →</button>
+${!S.age||!S.consent?'<span class="muted small">请选择年龄并勾选同意</span>':''}</div></div>`;}
+
+function vPhoto(){const has=!!S.img;return `<div class="card"><h2>📷 给画拍张照</h2>
+<p class="muted">把画平放在光线均匀的地方，正对着拍；也可以从相册选。</p>
+<div class="row"><label class="btn ${has?'ghost':''}" style="display:inline-flex;align-items:center">${has?'重新拍/选一张':'拍照或选图'}<input type="file" id="file" accept="image/*" capture="environment" hidden></label></div>
+${has?`<div style="margin:16px 0" class="editor" id="ed"><canvas id="edCanvas" aria-label="孩子的画"></canvas><div class="sel" id="edSel" style="display:none"></div></div>
+<div class="row" style="margin-bottom:8px">
+<button class="btn ghost sm" data-act="mode" data-v="crop" aria-pressed="${ED.mode==='crop'}">✂ 裁剪</button>
+<button class="btn ghost sm" data-act="mode" data-v="mask" aria-pressed="${ED.mode==='mask'}">▦ 遮挡姓名等</button>
+<button class="btn ghost sm" data-act="rotate">↻ 旋转</button>
+<button class="btn ghost sm" data-act="brighten">☀ 纸面提亮</button></div>
+<p class="small muted">${ED.mode==='crop'?'在图上拖出一个框，保留框里的部分。':ED.mode==='mask'?'在图上拖出一个框，盖住姓名、学校、电话等信息。':'需要时可裁掉桌面边缘，或盖住画上写的个人信息。'}</p>
+<div class="row"><button class="btn" data-act="look" ${S.busy?'disabled':''}>${S.busy?'<span class="spinner"></span> 看画师正在看…':'请看画师看看 →'}</button></div>`:''}
+${errBox()}</div>`;}
+
+function vLook(){const L=S.look,priv=L.privacy||{},saf=L.safety||{};return `<div class="card">
+<div class="row" style="align-items:flex-start;gap:20px">
+<div class="frame" style="max-width:340px"><div class="mat"><img src="${S.img}" alt="孩子的画"></div><span class="plate">${esc(S.nick||'小画家')} 的画</span></div>
+<div style="flex:1;min-width:240px"><h2>🔍 我在画里看到了……</h2>
+${L.is_child_drawing===false?'<div class="warn">这张看起来不像是孩子画的画（可能是照片或截图）。魔法画框只用于孩子的绘画作品，请换一张。</div>':''}
+<div class="elist">${(L.elements||[]).map(e=>`<div class="el ${e.sure==='低'?'low':''}"><b>${esc(e.what)}</b><span class="small muted">${esc(e.where||'')}${e.sure==='低'?' · 等小作者告诉我':''}</span></div>`).join('')||'<p class="muted">没看出具体的东西，没关系，请小作者讲给我听！</p>'}</div>
+${priv.written_info||priv.real_face?`<div class="warn small">画面上可能有${priv.written_info?'手写的个人信息':''}${priv.written_info&&priv.real_face?'和':''}${priv.real_face?'真人面孔':''}${priv.where?'（'+esc(priv.where)+'）':''}，建议返回上一步用“遮挡”盖住。</div>`:''}
+</div></div>
+<details class="adult"><summary>给大人看：引导方式说明</summary>
+<p class="small">根据画面形式特征，引导员会按“<b>${esc(L.stage||'—')}</b>”的方式提问：${esc(STAGES[L.stage]||'')}。</p>
+${(L.stage_signs||[]).length?'<p class="small muted">依据的画面特征：'+L.stage_signs.map(esc).join('、')+'</p>':''}
+<p class="small muted">这只是调整提问方式的参考，不是对孩子能力或心理的评价；儿童画的发展因人而异，与年龄不必一一对应。${saf.level==='gentle'?'画面中有需要在故事里温和处理的元素（'+esc(saf.note||'')+'），作家和守护员会处理。':''}</p></details>
+<div class="row"><button class="btn ghost" data-act="toPhoto">← 换一张 / 遮挡</button>
+<button class="btn" data-act="toTalk" ${L.is_child_drawing===false?'disabled':''}>请小作者讲故事 →</button></div></div>`;}
+
+function vTalk(){const sl=Object.keys(SLOT_NAMES);return `<div class="card">
+<div class="row" style="align-items:flex-start;gap:18px">
+<div class="frame" style="max-width:220px"><div class="mat"><img src="${S.img}" alt="孩子的画"></div></div>
+<div style="flex:1;min-width:260px"><h2>💬 讲讲你的画</h2>
+<div class="chat" aria-live="polite">${S.talk.map(m=>`<div class="msg ${m.who}">${m.who==='adult'?'<span class="tag">大人补充</span> ':''}${esc(m.text)}</div>`).join('')}
+${S.busy?'<div class="msg ai"><span class="spinner"></span></div>':''}<span id="chatEnd"></span></div></div></div>
+${S.talkDone?`<div class="note">故事已经很完整啦！可以直接去写故事，也可以再补充几句。</div>`:''}
+<div class="row" style="margin:10px 0;gap:14px">
+${SR?`<button class="mic" data-act="mic" aria-label="按一下，说话" ${S.busy?'disabled':''}>🎤</button>`:''}
+<div style="flex:1;min-width:220px"><textarea id="kidIn" placeholder="${SR?'点话筒说话，或在这里打字（大人可以帮孩子记下他说的话）':'在这里记下孩子说的话'}" style="min-height:64px"></textarea>
+<div class="row" style="margin-top:6px"><button class="btn sm" data-act="send" ${S.busy?'disabled':''}>孩子说的 ↵</button>
+<button class="btn ghost sm" data-act="sendAdult" ${S.busy?'disabled':''}>大人补充</button>
+<button class="btn ghost sm" data-act="replay">🔊 再听一遍</button></div></div></div>
+<details class="adult"><summary>给大人看：故事还缺什么</summary>
+<div class="slots" style="margin-top:8px">${sl.map(k=>`<div class="slot ${S.slots[k]?'on':''}"><b>${SLOT_NAMES[k]}</b>${esc(S.slots[k]||'…')}</div>`).join('')}</div>
+<p class="small muted">依据故事语法理论检查故事要素；缺的环节由引导员提问请孩子补，不替孩子编。孩子不想说时，不必勉强。</p></details>
+${errBox()}
+<div class="row"><button class="btn ghost" data-act="toLook">← 回到看画</button>
+<button class="btn ${S.talkDone?'':'ghost'}" data-act="write" ${S.busy||!kidWords().length?'disabled':''}>就讲到这里，写成故事 →</button></div></div>`;}
+
+function vPause(){return `<div class="card" style="text-align:center">
+<h1>🌷 我们先休息一下</h1><p style="font-size:1.2rem">${esc(S.talk[S.talk.length-1].text)}</p></div>
+<div class="card"><h2>写给陪同的大人</h2>
+<p>孩子刚才说的话里，可能提到了需要大人关注的事情。引导员转述的要点：</p>
+<div class="warn">${esc(S.care&&S.care.note||'（未提供）')}</div>
+<p class="small">这只是对孩子原话的转述，<b>不是判断或诊断</b>，孩子的话也可能来自想象。建议您先放下绘本，蹲下来平静地听孩子说，不追问细节、不急于评价。如需要，可联系学校老师、社区，或拨打 12355 青少年服务台寻求专业帮助。这部分内容不会写进绘本。</p>
+<div class="row"><button class="btn ghost" data-act="resume">继续做绘本（不写入这部分）</button><button class="btn" data-act="clear">结束并清除</button></div></div>`;}
+
+function vStory(){if(!S.story)return `<div class="card"><h2>✍ 正在把小作者的故事写成书</h2>${agentsBar()}<p class="muted"><span class="spinner"></span> 作家写完后，守护员会做一遍儿童保护审核……</p>${errBox()}
+${S.error?'<div class="row"><button class="btn" data-act="write">再试一次</button><button class="btn ghost" data-act="toTalk">← 回去再聊聊</button></div>':''}</div>`;
+  const k=kept();return `<div class="card"><h2>📖 《${esc(S.story.title)}》</h2>
+<p class="muted small">请大人先读一遍，可以直接修改文字。<q class="kid">「黄色底」</q>是孩子自己的话。</p>
+<div class="note small">保留了孩子原话 <b>${k.n}</b> 处。守护员审核：${S.review&&S.review.issues.length?'已处理 '+S.review.issues.length+' 处——'+S.review.issues.map(esc).join('；'):'未发现问题。'}</div>
+<div class="pages">${S.story.pages.map((p,i)=>`<div class="pg"><b>第 ${i+1} 页</b><textarea data-pg="${i}">${esc(p.text)}</textarea><p class="small muted">插画：${esc(p.scene)}</p></div>`).join('')}</div>
+<label class="f">插画风格</label>
+<div class="chips">${STYLES.map(s=>`<button class="chip" data-act="style" data-v="${s[0]}" aria-pressed="${S.style===s[0]}">${s[1]}</button>`).join('')}</div>
+<p class="small muted">每一页都会以孩子的原画作参考，沿用孩子画的角色样子和颜色。</p>
+${errBox()}
+<div class="row"><button class="btn ghost" data-act="toTalk">← 回去再聊聊</button><button class="btn ghost" data-act="write" ${S.busy?'disabled':''}>重写一版</button>
+<button class="btn green" data-act="paint" ${S.busy?'disabled':''}>满意，开始画绘本 →</button></div></div>`;}
+
+function hl(t){return esc(t).replace(/「([^」]+)」/g,'<q class="kid">「$1」</q>');}
+function picHtml(p,alt,i,exp){return p&&typeof p==='string'?`<div class="picwrap"><img src="${p}" alt="${esc(alt)}">${!exp&&S.step==='book'?`<button class="editbtn noprint" data-act="editPic" data-v="${i}">✏ 修图${(S.vers[i]||[]).length>1?' · '+S.vers[i].length+' 版':''}</button>`:''}</div>`:p&&p.err?`<div class="ph">这一页没画出来：${esc(p.err)}</div>`:`<div class="ph"><span class="spinner"></span>&nbsp;画师正在画…</div>`;}
+function bookHtml(exp){const st=S.story,k=kept(),au=esc(S.nick||'小画家');
+  return `<div class="book">
+<section class="spread"><div class="cover"><div class="frame" style="max-width:420px"><div class="mat"><img src="${S.img}" alt="小作者的原画"></div><span class="plate">原画 · ${au}</span></div>
+<h1 style="margin-top:28px">${esc(st.title)}</h1><p>作者：${au}（${S.age} 岁） · AI 协助绘制</p></div></section>
+<section class="spread">${picHtml(S.pics[0],'封面插画',0,exp)}<div class="foot"><span>${esc(st.title)}</span><span>AI 生成插画</span></div></section>
+${st.pages.map((p,i)=>`<section class="spread">${picHtml(S.pics[i+1],'第'+(i+1)+'页插画',i+1,exp)}<div class="txt">${hl(p.text)}</div><div class="foot"><span>${i+1}</span><span>本页由 AI 协助生成</span></div></section>`).join('')}
+<section class="spread"><div class="txt"><h2>小作者说</h2>${k.list.length?'<p>'+k.list.map(w=>'<q class="kid">「'+esc(w)+'」</q>').join('　')+'</p>':''}
+<p class="small muted">这本书的故事来自 ${au} 的画和 ${au} 讲的话。文字由 AI 帮忙整理、插画由 AI 依照原画绘制，并经过儿童保护审核。</p></div></section></div>`;}
+function vPaint(){return `<div class="card noprint"><h2>🎨 画师正在照着小作者的画画绘本</h2>${agentsBar()}<p class="muted small">每页大约十几秒，请稍等。</p>${errBox()}</div>${bookHtml()}`;}
+function vBook(){const done=S.pics.filter(p=>typeof p==='string').length,fail=S.pics.filter(p=>p&&p.err).length;return `<div class="card noprint"><h2>🎉 绘本做好啦！</h2>
+${fail?`<div class="warn small">有 ${fail} 张没画出来。${errBox()}<button class="btn sm" data-act="repaint">把没画出来的再画一次</button></div>`:''}
+<div class="row"><button class="btn" data-act="read">🔊 朗读全书</button><button class="btn ghost" data-act="print">🖨 打印</button><button class="btn ghost" data-act="save">⬇ 保存为网页</button>
+<button class="btn ghost" data-act="toStory">← 改文字</button><button class="btn ghost" data-act="clear">结束并清除</button></div>
+<p class="small muted">对哪张图不满意，点图片右上角的“✏ 修图”，可以反复修改，也能退回之前的版本。保存的网页文件里包含原画，由家庭自行保管；本页面不会另外留存。</p></div>${bookHtml()}`;}
+
+function render(){const hc=document.getElementById('hdrClear');if(hc)hc.hidden=S.step==='start';const v={start:vStart,photo:vPhoto,look:vLook,talk:vTalk,pause:vPause,story:vStory,paint:vPaint,book:vBook}[S.step]||vStart;
+  const keep=$('#kidIn')?$('#kidIn').value:'';
+  $('#app').innerHTML=stepsBar()+(['look','talk','story'].includes(S.step)?agentsBar():'')+v();
+  if($('#kidIn')&&keep)$('#kidIn').value=keep;
+  if(S.step==='photo'&&S.img)drawEditor();}
+
+
+/* ---------------- 修图：在当前插画上局部修改，或按同一画面重画；保留每一版，可随时退回 ---------------- */
+const FIXES=[['like','更像原画里的角色','让角色的造型、比例和颜色更贴近孩子的原画'],['bright','颜色更明亮温暖','整体颜色更明亮、温暖、柔和'],
+  ['clean','去掉多余的东西','去掉画面中多余的物体、文字和杂乱细节，背景更简洁'],['happy','表情更开心','角色表情更开心、友善'],
+  ['big','主角放大居中','把主角放大并放在画面中央'],['soft','不要吓人','让画面更柔和可爱，去掉任何可能让小朋友害怕的元素']];
+const P_EDIT=`你是“守护员”。大人或孩子对一张儿童绘本插画提出了修改要求，请把它整理成一句给图像模型的中文修改指令。
+要求：1. 只描述画面要怎么改，具体、简短。2. 保持适合 4–8 岁儿童：不接受暴力、血腥、恐怖、成人内容、真实人物肖像、真实品牌商标、在画面中加文字或水印、模仿在世画家的个人风格等要求；能改写成安全版本的就改写，不能的 ok 记为 false。3. 不改变孩子原画中角色的基本造型（除非要求就是让角色更像原画）。
+只输出 JSON：{"ok":true,"instruction":"给图像模型的修改指令","note":"一句给大人看的说明，例如做了哪些调整或为什么不能改"}`;
+const EDS={i:-1,fix:new Set(),text:'',mode:'edit',busy:false,err:'',note:''};
+function setPic(i,url){S.pics[i]=url;(S.vers[i]=S.vers[i]||[]).push(url);}
+function sceneOf(i){return i===0?(S.story.cover_scene||S.story.pages[0].scene):S.story.pages[i-1].scene;}
+function editHtml(){const i=EDS.i,cur=S.pics[i],v=S.vers[i]||[];
+  return `<h2>✏ 修图 · ${i===0?'封面':'第 '+i+' 页'}</h2>
+<img src="${cur}" alt="当前插画" style="width:100%;border-radius:12px;display:block">
+${v.length>1?`<p class="small muted" style="margin:.6em 0 0">所有版本（点一下就换成那一版）：</p><div class="vers">${v.map((u,k)=>`<button data-act="pickVer" data-v="${k}" aria-current="${u===cur}"><img src="${u}" alt="第${k+1}版"><small>第 ${k+1} 版${k===0?'（原始）':''}</small></button>`).join('')}</div>`:''}
+<label class="f">想怎么改？（可多选）</label>
+<div class="chips">${FIXES.map(f=>`<button class="chip" data-act="fix" data-v="${f[0]}" aria-pressed="${EDS.fix.has(f[0])}">${f[1]}</button>`).join('')}</div>
+<label class="f" for="edText">也可以自己说说（大人或孩子都可以）</label>
+<textarea id="edText" placeholder="例如：把小猫的围巾改成红色；天上加两朵白云；让小猫笑起来">${esc(EDS.text)}</textarea>
+<label class="f">修改方式</label>
+<div class="chips"><button class="chip" data-act="edMode" data-v="edit" aria-pressed="${EDS.mode==='edit'}">在这张上修改</button><button class="chip" data-act="edMode" data-v="redo" aria-pressed="${EDS.mode==='redo'}">按同一画面重画一张</button></div>
+<p class="small muted">“在这张上修改”只改你说的地方，其余尽量不变；“重画一张”会换一种画法，适合整张都不满意。每次修改都会保留，随时可以退回。</p>
+${EDS.note?`<div class="note small">${esc(EDS.note)}</div>`:''}${EDS.err?`<p class="err">${esc(EDS.err)}</p>`:''}
+<div class="row" style="margin-top:10px"><button class="btn" data-act="doEdit" ${EDS.busy?'disabled':''}>${EDS.busy?'<span class="spinner"></span> 画师正在修改…':'开始修改'}</button><button class="btn ghost" data-act="closeEdit" ${EDS.busy?'disabled':''}>完成</button></div>`;}
+function editRender(){const t=$('#edText');if(t)EDS.text=t.value;$('#dlgBody').innerHTML=editHtml();}
+function openEdit(i){Object.assign(EDS,{i,fix:new Set(),text:'',mode:'edit',busy:false,err:'',note:''});openDlg(editHtml());}
+async function doEdit(){const t=$('#edText');EDS.text=t?t.value.trim():EDS.text;const fixes=FIXES.filter(f=>EDS.fix.has(f[0])).map(f=>f[2]);
+  if(!fixes.length&&!EDS.text&&EDS.mode==='edit'){EDS.err='请选一个修改方向，或者说说想怎么改。';editRender();return;}
+  EDS.busy=true;EDS.err='';EDS.note='';editRender();agSet('paint','run');
+  try{let wish=fixes.join('；');
+    if(EDS.text){const g=await chat('guard',P_EDIT,JSON.stringify({修改要求:redact(EDS.text),当前画面:sceneOf(EDS.i)}),{temp:0.2,max:600});
+      if(g.ok===false){EDS.busy=false;EDS.note=g.note||'这个要求不太适合儿童绘本，换个说法试试吧。';agSet('paint','done');editRender();return;}
+      wish=(wish?wish+'；':'')+(g.instruction||EDS.text);if(g.note)EDS.note=g.note;}
+    const ref=await shrink(S.img,768,.85),i=EDS.i;let url;
+    if(EDS.mode==='edit'){const cur=await shrink(S.pics[i],1024,.88);
+      url=await seedream('第一张参考图是当前的绘本插画，第二张是 '+S.age+' 岁孩子自己画的原画。请在第一张图的基础上只做以下修改：'+wish+'。除此之外的构图、角色、配色和画风尽量保持不变；角色造型以孩子的原画为准。'+stylePrompt()+'画面温暖安全，不出现任何文字和水印。',[cur,ref]);}
+    else{const first=i!==1&&typeof S.pics[1]==='string'?await shrink(S.pics[1],768,.85):null;
+      url=await seedream('参考图是一位 '+S.age+' 岁孩子自己画的画。请严格沿用参考图中角色的造型特点、比例感觉和颜色，保留孩子画作的稚拙可爱，不要画成写实风格。'+stylePrompt()+'画面温暖安全，不出现任何文字和水印。画面内容：'+sceneOf(i)+(wish?'。额外要求：'+wish:''),first?[ref,first]:[ref]);}
+    setPic(i,url);EDS.fix.clear();EDS.text='';{const tt=$('#edText');if(tt)tt.value='';}agSet('paint','done');
+  }catch(e){EDS.err=errText(e);agSet('paint','err');}
+  EDS.busy=false;editRender();render();}
+
+/* ---------------- 设置与说明 ---------------- */
+function openDlg(html){$('#dlgBody').innerHTML=html;$('#dlg').showModal();}
+const CUSTOM_UI={};
+function usedBy(pv){return ROLES.filter(r=>S.cfg.roles[r[0]].p===pv).map(r=>r[1]);}
+function keyWarn(pv,v){v=(v||'').trim();if(!v)return usedBy(pv).length?'<span class="err">还没填</span>':'';
+  if(pv==='ds'&&!/^sk-/.test(v))return '<span class="err">DeepSeek 官方密钥一般以 sk- 开头，这看起来像别家的密钥</span>';
+  if(pv==='ark'&&/^sk-/.test(v))return '<span class="err">这看起来像 DeepSeek 官方密钥，方舟密钥要在火山方舟控制台创建</span>';return '格式看起来没问题';}
+function settingsHtml(){const c=S.cfg;
+  const keyBox=pv=>{if(BK){const ok=bkHas(pv),u=usedBy(pv);return `<div class="pg" style="margin:8px 0"><b>${PROVIDERS[pv].name} 密钥</b> <span class="tag">${u.length?'用于：'+u.join('、'):'暂未使用'}</span><p class="small" style="margin:.4em 0 0">${ok?'✅ 服务器已配置':'<span class="err">服务器未配置</span>'}。要更换密钥，请联系管理员。</p></div>`;}const u=usedBy(pv),P=PROVIDERS[pv];return `<div class="pg" style="margin:8px 0"><b>${P.name} 密钥</b> <span class="tag">${u.length?'用于：'+u.join('、'):'暂未使用'}</span>
+<input class="in" id="k-${pv}" type="password" autocomplete="off" value="${esc(c.keys[pv])}" placeholder="${P.keyHint}" style="margin-top:6px">
+<div class="row small" style="justify-content:space-between;margin-top:4px"><span id="kw-${pv}">${keyWarn(pv,c.keys[pv])}</span><span class="muted">在 ${P.console} 获取</span>
+<button class="btn ghost sm" type="button" data-act="peek" data-v="${pv}">显示</button></div></div>`;};
+  const roleRow=r=>{const id=r[0],cur=c.roles[id],list=MODELS[id],hit=CUSTOM_UI[id]?-1:list.findIndex(m=>m[0]===cur.p&&m[1]===cur.m),custom=hit<0;
+    return `<div class="pg" style="margin:8px 0"><b>${r[1]}</b> <span class="small muted">${r[2]}${r[3]?' · '+r[3]:''}</span>
+<select class="in" id="r-${id}" data-role="${id}" style="margin-top:6px">${list.map((m,i)=>`<option value="${i}" ${i===hit?'selected':''}>${m[2]} · ${PROVIDERS[m[0]].name}密钥${m[3]?' · '+m[3]:''}</option>`).join('')}
+${id==='paint'?'':`<option value="custom" ${custom?'selected':''}>自定义模型 ID…</option>`}</select>
+${custom?`<div class="row" style="margin-top:6px;flex-wrap:nowrap"><select class="in" id="rp-${id}" style="width:auto;flex:none">${Object.keys(PROVIDERS).map(p=>`<option value="${p}" ${p===cur.p?'selected':''}>${PROVIDERS[p].name}</option>`).join('')}</select>
+<input class="in" id="rm-${id}" value="${esc(cur.m)}" placeholder="粘贴控制台里的模型 ID 或接入点 ID（ep-…）"></div>`:''}
+<div class="small muted" style="margin-top:4px">模型 ID：<code>${esc(cur.m)}</code> · 使用${PROVIDERS[cur.p].name}密钥</div></div>`;};
+  return `<h2>模型与密钥</h2>
+<p class="small muted">先为每个智能体选模型，系统会自动关联对应服务商的密钥；只需填所用到的服务商的密钥。所用模型需先在对应控制台开通。</p>
+<h3 style="font-size:1rem;margin:.8em 0 .2em">① 每个智能体用哪个模型</h3>${ROLES.map(roleRow).join('')}
+<h3 style="font-size:1rem;margin:.8em 0 .2em">② 密钥</h3>${['ds','ark'].map(keyBox).join('')}
+${BK?'':`<details style="margin-top:6px"><summary class="small">高级：接口地址</summary>
+<label class="f">DeepSeek 官方地址</label><input class="in" id="b-ds" value="${esc(c.base.ds)}">
+<label class="f">火山方舟地址</label><input class="in" id="b-ark" value="${esc(c.base.ark)}"></details>`}
+<label class="row" style="margin-top:12px;gap:8px"><input type="checkbox" id="s-speak" ${c.speak?'checked':''}> 用设备声音读出问题</label>
+${BK?(BK.tts?'<p class="small muted">朗读使用腾讯云自然语音，音色沿用首页设置里选的音色。</p>':''):`<label class="row" style="gap:8px"><input type="checkbox" id="s-rem" ${c.remember?'checked':''}> 在这台设备上记住密钥（公用电脑请不要勾选）</label>`}
+<div id="s-test" class="small" style="margin-top:8px"></div>
+<div class="row" style="margin-top:10px"><button class="btn" data-act="saveSettings">保存</button><button class="btn ghost" data-act="testKeys">逐个测试</button><button class="btn ghost" data-act="closeDlg">关闭</button></div>`;}
+function readSettings(){const c=S.cfg,g=id=>{const el=document.getElementById(id);return el?el.value:null;};
+  for(const pv of ['ds','ark']){const v=g('k-'+pv);if(v!=null)c.keys[pv]=v.trim();const b=g('b-'+pv);if(b)c.base[pv]=b.trim();}
+  for(const r of ROLES){const id=r[0],sel=g('r-'+id);if(sel==null)continue;
+    if(sel==='custom'){const p=g('rp-'+id),m=g('rm-'+id);c.roles[id]={p:p||c.roles[id].p,m:(m!=null?m:c.roles[id].m).trim()};}
+    else{const m=MODELS[id][+sel];c.roles[id]={p:m[0],m:m[1]};}}
+  const sp=$('#s-speak'),rm=$('#s-rem');if(sp)c.speak=sp.checked;if(rm)c.remember=rm.checked;saveCfg();}
+async function testKeys(){readSettings();const out=$('#s-test');const roles=ROLES.filter(r=>r[0]!=='paint');
+  out.innerHTML=roles.map(r=>`<div id="t-${r[0]}"><span class="spinner"></span> ${r[1]}：正在测试…</div>`).join('')+'<div class="muted">画师：生成图片会产生费用，这里不测；它和看画师用同一把方舟密钥时，看画师通过即说明密钥可用。</div>';
+  /* 测试图：64×64 的小画（太阳和草地）。接口要求图片每边至少 14 像素 */
+  const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);
+    x.fillStyle='#F4B63F';x.beginPath();x.arc(18,18,10,0,7);x.fill();x.fillStyle='#4CAF50';x.fillRect(0,48,64,16);return c.toDataURL('image/png');})();
+  const seen={};
+  await Promise.all(roles.map(async r=>{const id=r[0],rc=S.cfg.roles[id],k=rc.p+'|'+rc.m+'|'+(id==='look');let res;
+    try{if(!seen[k])seen[k]=chat(id,'只输出 JSON：{"ok":true}','测试',{img:id==='look'?dot:null,max:50,temp:0});await seen[k];res='✅ '+r[1]+'：'+esc(rc.m)+'（'+PROVIDERS[rc.p].name+'）可以用';}
+    catch(e){res='❌ '+r[1]+'：'+esc(errText(e));}
+    const el=$('#t-'+id);if(el)el.innerHTML=res;}));}
+const THEORY=`<h2>设计依据</h2>
+<h3 style="font-size:1rem">理解画作</h3><p class="small">Lowenfeld 儿童美术发展阶段与 Luquet“智力写实”理论：儿童画的是“知道的”而非“看到的”，夸张、透明画法、多视角都是正常发展特征。看画师只做客观描述，拿不准的交给孩子命名；发展阶段只用于调整提问方式。</p>
+<h3 style="font-size:1rem">引导讲述</h3><p class="small">维果茨基“最近发展区”与支架式提问；Stein &amp; Glenn 故事语法（背景、角色、起因、尝试、结果、感受）用于发现故事缺口，通过开放式提问请孩子补全，不替孩子编；按 4–8 岁分龄控制提问长度、轮数和故事复杂度。</p>
+<h3 style="font-size:1rem">孩子是作者</h3><p class="small">保留并标注孩子原话，角色、名字、颜色以孩子为准；插画以原画为参考图，沿用孩子画的造型与配色；署名“作者：小作者 · AI 协助绘制”。</p>
+<h3 style="font-size:1rem">伦理与儿童保护</h3><p class="small">不做任何心理解读（不使用房树人等投射测验的解释）；作家写作后由守护员逐页做儿童保护审核；孩子话语可能涉及现实伤害时暂停并提示陪同的大人，不写入绘本、不下诊断；监护人同意、最少收集、原画不留存、遮挡个人信息、自动隐藏电话地址；成书标注 AI 生成。</p>
+<p class="small muted">参照：联合国儿童基金会《面向儿童的人工智能政策指南》、《未成年人保护法》、《未成年人网络保护条例》、《儿童个人信息网络保护规定》、《生成式人工智能服务管理暂行办法》、《人工智能生成合成内容标识办法》、《新一代人工智能伦理规范》。</p>
+<div class="row"><button class="btn" data-act="closeDlg">知道了</button></div>`;
+
+function clearAll(){stopSay();Object.assign(S,{step:'start',img:null,look:null,talk:[],slots:{},confirmed:{},turn:0,story:null,review:null,pics:[],vers:[],care:null,talkDone:false,error:'',busy:false,consent:false,age:'',nick:''});
+  for(const k in S.ag)S.ag[k]='idle';render();window.scrollTo(0,0);}
+function readAll(){if(!S.story)return;const parts=[S.story.title].concat(S.story.pages.map(p=>p.text));say(parts.join('。'));}
+function saveBook(){const html='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(S.story.title)+'</title><style>'+document.querySelector('style').textContent+'</style></head><body><main>'+bookHtml(true)+'</main></body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=(S.story.title||'绘本').replace(/[\\/:*?"<>|]/g,'')+'.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+async function repaint(){S.busy=true;S.error='';agSet('paint','run');render();const ref=await shrink(S.img,768,.85);const first=typeof S.pics[1]==='string'?await shrink(S.pics[1],768,.85):null;
+  const base='参考图是一位 '+S.age+' 岁孩子自己画的画。请严格沿用参考图中角色的造型特点、比例感觉和颜色，保留孩子画作的稚拙可爱。'+stylePrompt()+'画面温暖安全，不出现任何文字。';
+  for(let i=0;i<S.pics.length;i++){if(typeof S.pics[i]==='string')continue;S.pics[i]=null;render();
+    const scene=i===0?(S.story.cover_scene||S.story.pages[0].scene):S.story.pages[i-1].scene;
+    try{setPic(i,await seedream(base+'画面内容：'+scene,first&&i!==1?[ref,first]:[ref]));}catch(e){S.pics[i]={err:errText(e)};}render();}
+  agSet('paint',S.pics.some(p=>p&&p.err)?'err':'done');S.busy=false;render();}
+
+/* ---------------- 事件 ---------------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const act=b.dataset.act,v=b.dataset.v;
+  switch(act){
+  case 'age':S.age=v;render();break;
+  case 'toPhoto':if(S.step==='start'){S.nick=($('#nick').value||'').trim().slice(0,10);}S.step='photo';S.error='';render();break;
+  case 'mode':ED.mode=ED.mode===v?'':v;render();break;
+  case 'rotate':rotate();break;case 'brighten':brighten();break;
+  case 'look':doLook();break;
+  case 'toLook':S.step='look';render();break;
+  case 'toTalk':S.step='talk';S.error='';render();if(S.talk.length===1)say(S.talk[0].text);break;
+  case 'send':case 'sendAdult':{const t=$('#kidIn').value;$('#kidIn').value='';sendKid(t,act==='sendAdult'?'adult':'kid');break;}
+  case 'replay':{const last=[...S.talk].reverse().find(m=>m.who==='ai');if(last)say(last.text);break;}
+  case 'mic':{if(rec){rec.stop();return;}b.classList.add('on');const ok=listen(t=>{$('#kidIn').value=t;},fin=>{b.classList.remove('on');if(fin){$('#kidIn').value='';sendKid(fin,'kid');}});if(!ok){b.classList.remove('on');S.error='这个浏览器不能语音输入，请打字记录。';render();}break;}
+  case 'resume':S.care=null;S.talk.push({who:'ai',text:'我们接着说说画里的故事吧！'});S.step='talk';render();break;
+  case 'write':doWrite();break;
+  case 'style':S.style=v;render();break;
+  case 'paint':document.querySelectorAll('textarea[data-pg]').forEach(t=>{S.story.pages[+t.dataset.pg].text=t.value;});doPaint();break;
+  case 'toStory':S.step='story';render();break;
+  case 'repaint':repaint();break;
+  case 'editPic':openEdit(+v);break;
+  case 'fix':EDS.fix.has(v)?EDS.fix.delete(v):EDS.fix.add(v);editRender();break;
+  case 'edMode':EDS.mode=v;editRender();break;
+  case 'pickVer':S.pics[EDS.i]=S.vers[EDS.i][+v];editRender();render();break;
+  case 'doEdit':doEdit();break;
+  case 'closeEdit':$('#dlg').close();render();break;
+  case 'read':readAll();break;case 'print':window.print();break;case 'save':saveBook();break;
+  case 'clear':clearAll();break;
+  case 'settings':openDlg(settingsHtml());break;case 'theory':openDlg(THEORY);break;
+  case 'saveSettings':readSettings();$('#dlg').close();render();break;
+  case 'testKeys':testKeys();break;
+  case 'peek':{const el=$('#k-'+v);if(el){el.type=el.type==='password'?'text':'password';b.textContent=el.type==='password'?'显示':'隐藏';}break;}case 'closeDlg':$('#dlg').close();break;}});
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#dlg')&&/^(r-|rp-)/.test(e.target.id)){if(/^r-/.test(e.target.id))CUSTOM_UI[e.target.dataset.role]=e.target.value==='custom';readSettings();$('#dlgBody').innerHTML=settingsHtml();return;}if(e.target.id==='file')loadPhoto(e.target.files[0]);if(e.target.id==='consent'){S.consent=e.target.checked;render();}});
+document.addEventListener('input',e=>{const km=/^k-(ds|ark)$/.exec(e.target.id);if(km){const w=$('#kw-'+km[1]);if(w)w.innerHTML=keyWarn(km[1],e.target.value);}if(e.target.id==='nick')S.nick=e.target.value.slice(0,10);if(e.target.dataset&&e.target.dataset.pg!=null&&S.story)S.story.pages[+e.target.dataset.pg].text=e.target.value;});
+document.addEventListener('keydown',e=>{if(e.target.id==='kidIn'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const t=e.target.value;e.target.value='';sendKid(t,'kid');}});
+document.addEventListener('pointerdown',e=>{if(e.target.id==='edCanvas')edDown(e);});
+document.addEventListener('pointermove',edMove);document.addEventListener('pointerup',edUp);
+window.addEventListener('beforeunload',()=>{S.img=null;S.pics=[];});
+document.querySelector('[data-act="settings"]').disabled=true;
+if(!API&&!/^https?:$/.test(location.protocol)){
+  document.querySelector('[data-act="settings"]').disabled=false;
+  render();
+}else initBK();
+</script>
+</body>
+</html>

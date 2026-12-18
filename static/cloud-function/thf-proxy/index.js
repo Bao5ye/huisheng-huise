@@ -1,12 +1,12 @@
 'use strict';
 /*
  * 绘声绘色 云函数代理 thf-proxy（腾讯云 CloudBase 云函数，Node.js 18 及以上运行环境）
- * 作用：静态网页通过它调用 DeepSeek（文字）和 MiniMax（图片），密钥只放在云函数的环境变量里。
+ * 作用：静态网页通过它调用 DeepSeek（文字）、火山方舟（看图与插图）、腾讯云语音和 MiniMax（图片），密钥只放在云函数的环境变量里。
  * 访问方式：在 CloudBase“HTTP 访问服务”里为本函数添加一条路由，例如 /thf，
  *          然后把 static-site/config.js 里的 THF_API 改成 https://<访问域名>/thf
  * 环境变量：
  *   DEEPSEEK_API_KEY  必填
- *   ARK_API_KEY       火山方舟 API Key（Seedream 4.0 生图，推荐）
+ *   ARK_API_KEY       火山方舟 API Key（手绘识图与 Seedream 插图）
  *   MINIMAX_API_KEY   MiniMax 按量付费密钥（可选，与上面二选一或都填）
  *   TENCENT_SECRET_ID / TENCENT_SECRET_KEY  腾讯云语音合成（可选，朗读用）
  *   ACCESS_CODE       建议填写，读者需输入访问码才能生成
@@ -20,6 +20,11 @@ const DS_KEY = env.DEEPSEEK_API_KEY || '';
 const MM_KEY = env.MINIMAX_API_KEY || '';
 const ARK_KEY = env.ARK_API_KEY || '';
 const ARK_URL = env.ARK_URL || 'https://ark.cn-beijing.volces.com/api/v3/images/generations';
+const ARK_CHAT_URL = env.ARK_CHAT_URL || ARK_URL.replace(/images\/generations\/?$/, 'chat/completions');
+const ARK_MODELS = new Set((env.ARK_CHAT_MODELS || [
+  'doubao-seed-2-1-lite-260915', 'doubao-seed-2-1-pro-260915', 'doubao-seed-2-1-turbo-260628',
+  'deepseek-v4-1-flash-261017', 'deepseek-v4-1-flash-economy-261017'
+].join(',')).split(',').map(s => s.trim()).filter(Boolean));
 const TC_ID = env.TENCENT_SECRET_ID || '';
 const TC_KEY = env.TENCENT_SECRET_KEY || '';
 const TTS_HOST = env.TENCENT_TTS_HOST || 'tts.tencentcloudapi.com';
@@ -30,9 +35,9 @@ const DS_BASE = (env.DEEPSEEK_BASE || 'https://api.deepseek.com').replace(/\/$/,
 const MM_URL = env.MINIMAX_URL || 'https://api.minimaxi.com/v1/image_generation';
 const TEXT_MODEL = env.DEEPSEEK_MODEL || 'deepseek-v4-flash';
 const WRITE_MODEL = env.DEEPSEEK_WRITE_MODEL || 'deepseek-v4-pro';
-const MODELS = new Set((env.DEEPSEEK_MODELS || 'deepseek-v4-flash,deepseek-v4-pro').split(',').map(s => s.trim()).filter(Boolean));
+const MODELS = new Set((env.DEEPSEEK_MODELS || 'deepseek-v4-flash,deepseek-v4-pro,deepseek-flash').split(',').map(s => s.trim()).filter(Boolean));
 const TIMEOUT = 280000;
-const ROUTES = ['/api/status', '/api/ping', '/api/test', '/api/config', '/api/deepseek/chat/completions', '/api/minimax/image_generation', '/api/seedream/images/generations', '/api/tts'];
+const ROUTES = ['/api/status', '/api/ark/chat/completions', '/api/ark/images/generations', '/api/ping', '/api/test', '/api/config', '/api/deepseek/chat/completions', '/api/minimax/image_generation', '/api/seedream/images/generations', '/api/tts'];
 
 function reply(code, body) {
   return {
@@ -111,7 +116,7 @@ exports.main = async (event) => {
   if (!route) return reply(404, { error: 'not_found', path });
 
   if (route === '/api/status') {
-    return reply(200, { mode: 'web', text: !!DS_KEY, image: !!MM_KEY, ark: !!ARK_KEY, tts: !!(TC_ID && TC_KEY), textModel: TEXT_MODEL, writeModel: WRITE_MODEL, needCode: !!ACCESS_CODE, codeOk: codeOk(event) });
+    return reply(200, { mode: 'web', version: '0.6.1', text: !!DS_KEY, image: !!MM_KEY, ark: !!ARK_KEY, tts: !!(TC_ID && TC_KEY), textModel: TEXT_MODEL, writeModel: WRITE_MODEL, needCode: !!ACCESS_CODE, codeOk: codeOk(event) });
   }
   if (!codeOk(event)) return reply(403, { error: 'bad_code' });
   if (route === '/api/ping') return reply(200, { ok: true });
@@ -127,6 +132,15 @@ exports.main = async (event) => {
   let b;
   try { b = JSON.parse(raw || '{}'); } catch (e) { return reply(400, { error: 'bad_json' }); }
 
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return reply(400, { error: 'bad_json' });
+  if (route === '/api/ark/chat/completions') {
+    if (!ARK_KEY) return reply(412, { error: 'no_key' });
+    if (!ARK_MODELS.has(b.model)) return reply(400, { error: 'model_not_allowed' });
+    if (!Array.isArray(b.messages)) return reply(400, { error: 'bad_messages' });
+    b.stream = false;
+    const r = await upstream(ARK_CHAT_URL, ARK_KEY, b);
+    return reply(r.code, r.text);
+  }
   if (route === '/api/deepseek/chat/completions') {
     if (!DS_KEY) return reply(412, { error: 'no_key' });
     if (!MODELS.has(b.model)) b.model = TEXT_MODEL;
@@ -134,7 +148,7 @@ exports.main = async (event) => {
     const r = await upstream(DS_BASE + '/chat/completions', DS_KEY, b);
     return reply(r.code, r.text);
   }
-  if (route === '/api/seedream/images/generations') {
+  if (route === '/api/seedream/images/generations' || route === '/api/ark/images/generations') {
     if (!ARK_KEY) return reply(412, { error: 'no_key' });
     if (!/^(doubao|dola)-seedream-[a-z0-9-]+$/.test(String(b.model || ''))) b.model = 'doubao-seedream-5-0-flash-260915';
     delete b.sequential_image_generation;

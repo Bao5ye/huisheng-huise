@@ -10,7 +10,11 @@
 
 面向公共图书馆儿童阅读推广的多智能体 AI 绘本生成应用。“绘”是 AI 绘制的插画，“声”是真人感的故事朗读。它为不同读者提供分层分众的界面，也能以较低成本用于图书馆的亲子阅读活动。
 
-### Windows 11 本地版 v0.6.1
+**v0.6.1 · 制作人　江苏大学苏文成**
+
+[在线体验](https://bao5ye.github.io/huisheng-huise/) · [腾讯云部署](static/README.txt) · [Node.js 部署](node-server/README.md)
+
+### Windows 11 本地版
 
 [下载项目源码](https://github.com/Bao5ye/huisheng-huise/archive/refs/heads/main.zip)后完整解压，打开 `windows/` 文件夹，双击 `Start.bat` 免安装运行。首次使用请在“设置”中配置密钥。详见[本地版说明](windows/README.txt)。
 
@@ -19,7 +23,7 @@
 - **按身份创作**。选择下方六种身份之一。教师可以填写班级或年级、带读方式、共读主题与教学目标，生成逐页课堂互动提示和读后活动方案。
 - **孩子的画变绘本**。面向 4–8 岁儿童。取得监护人同意后，拍摄或选择孩子的画，听孩子讲述，再将原画和孩子的话编成绘本。生成时会向所选模型服务商发送必要的内容，请先遮挡个人信息。
 
-### Windows 版的六类创作者
+### 六类创作者
 
 | 角色 | 界面特点 |
 |---|---|
@@ -48,7 +52,16 @@
 | `static/` | 腾讯云静态网站托管版。`static-site/` 上传到静态托管，`cloud-function/thf-proxy/` 部署为云函数代理 |
 | `node-server/` | Node.js 服务端版（可用 Docker），通过环境变量配置密钥 |
 
-v0.6.1 更新了 Windows 本地版。静态托管版和 Node.js 服务端版仍沿用各自原有的页面和功能。
+v0.6.1 的 Windows、腾讯云静态托管和 Node.js 版均提供六类身份和手绘入口。GitHub Pages 是浏览器直连体验页，不提供共享密钥。更新服务器时请同时更新两份 HTML 和代理程序。
+
+### 第一次创作
+
+1. **先配置服务。** Windows 在“设置”填写密钥，机构版由管理员配置环境变量，读者按提示输入访问码。直连版需自备密钥，并受浏览器跨域访问限制。公共电脑不要记住密钥。
+2. **按身份创作。** 用 DeepSeek 写故事，选择火山方舟 Seedream 或 MiniMax 画插图。选择身份、年龄与兴趣，确认梗概和正文，试画一页后生成全书。
+3. **孩子的画变绘本。** 默认需要 DeepSeek 和火山方舟两把密钥。分别开通方舟视觉模型与 Seedream，进入魔法画框的设置点“逐个测试”。该测试不生成插图，仍需确认生图权限。选择 5.5 时请核对当前页面的画师设置。
+4. **有声共读。** Windows 或服务器可配置腾讯云 SecretId 与 SecretKey。没有云语音时使用设备自带朗读。第三方模型可能收费。
+
+公共文化机构可免费用于非商业阅读推广，展示时请注明“制作人：江苏大学苏文成”。
 
 ### 密钥安全
 
@@ -73,7 +86,11 @@ v0.6.1 更新了 Windows 本地版。静态托管版和 Node.js 服务端版仍�
 
 A multi-agent AI picture-book generator built for children's reading promotion in public libraries. *Huisheng Huise* (绘声绘色, "vivid in picture and sound") pairs AI-drawn illustrations with natural-sounding narration. It offers interfaces tailored to different readers and is designed for low-cost use in library family-reading programs.
 
-### Windows 11 app v0.6.1
+**v0.6.1 · Created by Wencheng Su, Jiangsu University**
+
+[Try online](https://bao5ye.github.io/huisheng-huise/) · [Deployment guide](DEPLOYMENT.en.md)
+
+### Windows 11 app
 
 [Download the project](https://github.com/Bao5ye/huisheng-huise/archive/refs/heads/main.zip), extract the entire archive, open `windows/` and double-click `Start.bat` to run without installing. Configure your API keys in Settings. See the [Windows instructions](windows/README.txt) in Chinese.
 
@@ -82,7 +99,7 @@ The illustrated home screen offers two ways to start. Large text and high contra
 - **Create by role**. Choose one of six roles. Teachers can specify the class, reading format, theme and learning objective to get page-by-page prompts and follow-up activities.
 - **Turn a child's drawing into a book**. With guardian consent, children aged 4–8 can tell a story about their own drawing. Remove personal details before submitting any material to the selected AI providers.
 
-### Six creator roles in the Windows app
+### Six creator roles
 
 | Role | Interface |
 |---|---|
@@ -111,7 +128,16 @@ Choose a role → describe what you want → story outline → full story (confi
 | `static/` | Tencent Cloud static website hosting. Upload `static-site/` to static hosting and deploy `cloud-function/thf-proxy/` as the proxy function |
 | `node-server/` | Node.js server (Docker supported); keys are set as environment variables |
 
-Version 0.6.1 updates the Windows app only. The static site and Node.js editions retain their previous interfaces and features.
+Windows, static hosting and Node.js v0.6.1 support both entry points and all six roles. GitHub Pages connects directly from your browser and supplies no shared keys. Update both HTML files and the proxy together.
+
+### First book
+
+1. **Connect services.** Enter keys in Windows Settings. For hosted use, an administrator supplies environment variables and readers enter an access code if required. Direct browser access depends on provider CORS support. Never save keys on shared devices.
+2. **Create by role.** Use DeepSeek for writing and Ark Seedream or MiniMax for illustrations. Pick an age and interests, review the outline and text, then preview one illustration before creating the rest.
+3. **Start from a drawing.** The default workflow uses DeepSeek and Ark keys. Enable vision and Seedream separately. The per-role tests in Magic Frame do not generate an illustration. Check the illustrator settings when selecting Seedream 5.5.
+4. **Read aloud.** Set Tencent Cloud SecretId and SecretKey on Windows or the backend, or use device speech. Third-party usage charges may apply.
+
+Public cultural institutions may use the software free of charge for noncommercial reading programs. Please credit Wencheng Su, Jiangsu University.
 
 ### Key security
 
